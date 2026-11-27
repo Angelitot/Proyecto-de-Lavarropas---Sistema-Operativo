@@ -279,6 +279,12 @@
       },
 
       CALENTAMIENTO: {
+        entrar(p) {
+          const falta = Math.max(0, p.temp - s.sensores.tempC);
+          const masa = s.sensores.nivelL + ciclo.ropaKg * (c.absorcionLporKg + 0.35) + 4;
+          const min = Math.round(masa * 4186 * falta / c.potenciaResistenciaW / 60);
+          if (min >= 15) s.kernel.log('SENSOR', `Calentar de ${u.kg(s.sensores.tempC, 0)} a ${p.temp} °C con la resistencia tarda unos ${min} min${s.hw.aguaCalienteConectada ? '' : ' (no hay agua caliente conectada)'}`);
+        },
         tick(p, dt) {
           const hw = s.hw;
           hw.setValvulas(0, 0); hw.setBomba(false); hw.setVapor(false);

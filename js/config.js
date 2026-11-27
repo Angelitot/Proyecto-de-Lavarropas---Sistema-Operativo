@@ -29,7 +29,7 @@
     tempAguaFriaC: 22,
     tempAguaCalienteC: 55,       // agua caliente de red (si está conectada)
     tempAmbienteC: 24,
-    potenciaResistenciaW: 2000,
+    potenciaResistenciaW: 2400,    // resistencia de lavarropas común (enchufe de 10 A)
     potenciaVaporW: 2000,
     tempMaxVaporC: 75,
     absorcionLporKg: 1.6,        // agua que retiene 1 kg de ropa empapada
