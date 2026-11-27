@@ -253,6 +253,18 @@
     cerca(s.ciclo.ropaKg, 5, 0.05, 'conserva la carga medida');
   });
 
+  prueba('Corte durante el pesaje: con 5 min repite el pesaje; con 20:00 desagota y pesa de nuevo', () => {
+    [5 * MIN, 20 * MIN].forEach(dur => {
+      const s = nuevo(); cargar(s, 4); iniciar(s, 'normal', { temp: 0 });
+      s.avanzar(8000);
+      afirmar(tipo(s) === 'PESAJE' && s.ciclo.paso.estado === 'midiendo', 'debía estar pesando');
+      s.energia.cortar(dur);
+      s.energia.restaurarYa();
+      afirmar(hastaPaso(s, 'LLENADO', 5 * MIN), `corte de ${dur / MIN} min: no llegó a cargar agua`);
+      cerca(s.ciclo.ropaKg, 4, 0.1, `corte de ${dur / MIN} min: ropa medida`);
+    });
+  });
+
   prueba('Corte durante el inicio diferido: la cuenta regresiva sigue con la batería', () => {
     const s = nuevo(); cargar(s, 3);
     s.control.presionar('PROGRAMA', 'normal');
@@ -263,6 +275,17 @@
     s.energia.cortar(15 * MIN); s.energia.restaurarYa();
     afirmar(s.ciclo.estado === 'PROGRAMADO', 'debía seguir programado');
     cerca(s.diferido.restanteMs(), 35 * MIN, 2000, 'tiempo restante');
+  });
+
+  prueba('Corte durante el inicio diferido: si la hora pasó durante el corte, arranca al volver la luz', () => {
+    const s = nuevo(); cargar(s, 3);
+    s.control.presionar('PROGRAMA', 'normal');
+    s.control.presionar('DIFERIDO');
+    s.control.presionar('INICIO');
+    afirmar(s.ciclo.estado === 'PROGRAMADO', 'debía quedar programado');
+    s.avanzar(10 * MIN);
+    s.energia.cortar(25 * MIN); s.energia.restaurarYa();
+    afirmar(s.ciclo.estado === 'EN_MARCHA', 'la hora pasó durante el corte: debía arrancar');
   });
 
   prueba('Cerrar la página es como un corte: al volver en 5 min continúa', () => {
