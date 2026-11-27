@@ -427,3 +427,14 @@ h1, h2, h3 { margin: 0; }
 .gantt-cab .gantt-celdas { height: 6px; }
 .gantt-nota { font-size: 12.5px; color: var(--so-suave); max-width: 62ch; margin: 8px 0 12px; }
 .interruptor-mini { padding: 0; font-size: 13px; }
+
+/* ---- Vista de memoria ---- */
+.mem-par { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.mem-col { border-radius: 8px; padding: 8px 10px 4px; border: 1px solid rgba(255,255,255,.14); }
+.mem-col h4 { margin: 0 0 6px; font-size: 13.5px; letter-spacing: .04em; }
+.mem-col h4 small { font-weight: 400; margin-left: 6px; letter-spacing: 0; }
+.mem-ram { border-left: 4px solid #FF8C7A; }
+.mem-ram h4 small { color: #FF8C7A; }
+.mem-rom { border-left: 4px solid #8EE6A8; }
+.mem-rom h4 small { color: #8EE6A8; }
+.mem-col .so-datos { grid-template-columns: 1fr; margin-bottom: 8px; }

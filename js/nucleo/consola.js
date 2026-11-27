@@ -3,7 +3,8 @@
  *
  *  Ciclo:        programa, carga, plan de pasos y avance
  *  Sensores:     lecturas en vivo y estado de cada actuador
- *  Planificador: tareas (prioridad, período, ejecuciones) e interrupciones
+ *  Planificador: Gantt de la CPU, tareas (prioridad, período, ejecuciones), interrupciones y mutex
+ *  Memoria:      qué hay en RAM (se pierde con un corte) y en EEPROM (sobrevive)
  *  Registro:     cada IRQ, cambio de estado, alerta y decisión del SO
  *
  * Responsable: Pareja 3 (núcleo).
@@ -22,7 +23,7 @@
     const C = { vista: 'ciclo', firmaPlan: '', pegado: true, congelado: false, trazaCongelada: null, tickCongelado: 0 };
 
     // ---------------- Pestañas ----------------
-    const pestanas = ['ciclo', 'sensores', 'planificador'];
+    const pestanas = ['ciclo', 'sensores', 'planificador', 'memoria'];
     pestanas.forEach((t, i) => {
       const b = $('tab-' + t);
       b.addEventListener('click', () => mostrar(t));
@@ -171,6 +172,48 @@
       $('so-sensores').innerHTML = html + `<p class="so-subtitulo">Actuadores</p><div class="actuadores">${chips}</div>`;
     }
 
+    /** RAM contra EEPROM: qué se pierde y qué sobrevive a un corte de luz. */
+    function vistaMemoria() {
+      const k = s.kernel, ci = s.ciclo, e = s.eeprom;
+      const sinLuz = !k.enEjecucion;
+      const fila = (a, b) => `<div><span>${esc(a)}</span><span>${esc(b)}</span></div>`;
+      const ram = sinLuz ? [fila('Estado', 'borrada: no hay energía')] : [
+        fila('Estado del ciclo', ci.estadoVisible()),
+        fila('Programa', ci.programa ? ci.programa.corto : '—'),
+        fila('Paso actual', ci.activo() && ci.paso ? `${ci.indice + 1} de ${ci.plan.length}: ${L.nombrePaso(ci.paso)}` : '—'),
+        fila('Avance del paso', ci.activo() && ci.paso ? `${u.mmss(ci.paso.t || 0)} transcurridos` : '—'),
+        fila('Ropa registrada', ci.activo() ? `${u.kg(ci.ropaKg)} kg` : '—'),
+        fila('Nivel objetivo', ci.activo() && ci.litrosObjetivo ? `${ci.litrosObjetivo} L` : '—'),
+        fila('Pausas', ci.pausas.size ? [...ci.pausas].join(', ') : 'ninguna'),
+        fila('Intentos de balanceo', ci.activo() ? `${ci.intentosBalanceo} de ${s.config.maxIntentosBalanceo}` : '—'),
+        fila('Tina (mutex)', s.tina.estado()),
+        fila('Lecturas de sensores', `peso ${u.kg(s.sensores.pesoKg, 2)} kg, nivel ${u.kg(s.sensores.nivelL)} L`),
+        fila('Cola de interrupciones', `${k.pendientes.length} pendientes`)
+      ];
+      const cp = e.leer('checkpoint');
+      const favs = [1, 2, 3].map(n => {
+        const f = e.leer('favorito' + n);
+        return fila('M' + n, f ? `${(L.programaPorId(f.programaId) || {}).corto}, ${f.temp ? f.temp + ' °C' : 'fría'}, ${f.rpm} rpm` : 'vacío');
+      });
+      const ult = e.leer('ultimo');
+      const hace = s.energia.ultimoGuardadoMs != null ? Math.max(0, k.relojMs - s.energia.ultimoGuardadoMs) : null;
+      const rom = [
+        fila('Último guardado', hace == null ? '—' : `hace ${u.mmss(hace)}${cp ? ' (' + cp.motivo + ')' : ''}`),
+        fila('Checkpoint: estado', cp ? cp.ciclo.estado : 'vacío'),
+        fila('Checkpoint: paso', cp && cp.ciclo.plan && cp.ciclo.plan.length ? `${cp.ciclo.indice + 1} de ${cp.ciclo.plan.length}` : '—'),
+        fila('Checkpoint: ropa', cp ? `${u.kg(cp.ciclo.ropaKg || 0)} kg` : '—'),
+        ...favs,
+        fila('Último programa usado', ult ? (L.programaPorId(ult.programaId) || {}).corto : '—'),
+        fila('Contador de lavados', `${s.memoria.lavados()} (autolimpieza a los ${s.config.lavadosParaAutolimpieza})`)
+      ];
+      $('so-memoria').innerHTML = `
+        <div class="mem-par">
+          <section class="mem-col mem-ram"><h4>RAM <small>se pierde con el corte</small></h4><div class="so-datos">${ram.join('')}</div></section>
+          <section class="mem-col mem-rom"><h4>EEPROM <small>sobrevive al corte</small></h4><div class="so-datos">${rom.join('')}</div></section>
+        </div>
+        <p class="gantt-nota">${sinLuz ? '<b>Sin energía:</b> la RAM quedó vacía. Todo lo que el SO sabe de este lavado está en la EEPROM (checkpoint), guardada por la NMI antes del apagón y cada 5 s por la tarea T5. ' : ''}Al volver la luz, el arranque lee el checkpoint y decide: menos de 20:00 de corte, retoma el mismo paso; 20:00 o más, desagota y reinicia. Los favoritos y el contador de lavados nunca estuvieron en RAM.</p>`;
+    }
+
     const TICKS_GANTT = 30;      // 30 ticks de 100 ms = 3 s simulados
     /** Diagrama de Gantt: una fila por tarea y por interrupción, una columna por tick. */
     function gantt() {
@@ -263,7 +306,8 @@
       $('so-paso').textContent = !k.enEjecucion ? 'CPU sin energía' : ci.activo() && ci.paso ? `${ci.indice + 1} de ${ci.plan.length}: ${L.nombrePaso(ci.paso)}` : 'sin programa';
       if (C.vista === 'ciclo') vistaCiclo();
       else if (C.vista === 'sensores') vistaSensores();
-      else vistaPlanificador();
+      else if (C.vista === 'planificador') vistaPlanificador();
+      else vistaMemoria();
     };
 
     mostrar('ciclo');
