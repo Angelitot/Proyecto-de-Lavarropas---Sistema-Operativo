@@ -399,3 +399,16 @@ h1, h2, h3 { margin: 0; }
 .balanza-cuenta { font-family: 'IBM Plex Mono', monospace; font-size: 13.5px; }
 .balanza.sobra { border-color: #B81C0E; background: #FDF0EE; }
 .balanza.sobra .balanza-margen { color: #8E1509; font-weight: 600; }
+
+/* ---- Modo presentación ---- */
+.presentacion { margin-bottom: 14px; border: 2px solid #141410; border-radius: 10px; background: #fff; padding: 10px 14px; }
+.presentacion summary { cursor: pointer; font-weight: 700; font-size: 15px; }
+.pres-etq { margin: 12px 0 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #556168; }
+.pres-grilla { display: flex; flex-wrap: wrap; gap: 6px; }
+.pres-grilla .boton-borde { padding: 6px 10px; font-size: 13px; white-space: nowrap; }
+.pres-grilla .boton-borde[aria-pressed="true"] { background: #141410; color: #fff; }
+#pres-limpiar { margin-top: 12px; }
+.pres-resultado { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: #F2F5F6; border-left: 4px solid #B81C0E; font-size: 13.5px; }
+.pres-resultado h4 { margin: 0 0 6px; font-size: 14px; }
+.pres-resultado ul { margin: 0; padding-left: 18px; }
+.pres-resultado li { margin-bottom: 4px; }

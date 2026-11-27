@@ -17,6 +17,7 @@
   const panel = L.crearPanel(s, sonidos);
   const consola = L.crearConsola(s);
   const demo = L.crearDemo(s, maquina, sonidos);
+  L.crearPresentacion(s, maquina);
 
   // ---------------- Velocidad de la simulación ----------------
   let velocidad = Number(s.eeprom.leer('velocidad')) || 60;

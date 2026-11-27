@@ -112,6 +112,19 @@
       <h2 id="t-pruebas">Mesa de pruebas</h2>
       <p class="intro">Acá se simula el mundo real: la ropa, la tapa, la luz y las fallas. El lavarropas no sabe nada de esto: se entera solo por sus sensores.</p>
 
+      <details class="presentacion" id="presentacion">
+        <summary>Modo presentación</summary>
+        <p class="nota">Cada botón deja la máquina limpia, prepara la situación sola y explica qué decidió el sistema operativo y por qué.</p>
+        <div id="pres-botones">
+          <p class="pres-etq">Funciones del profesor</p>
+          <div class="pres-grilla" id="pres-fn"></div>
+          <p class="pres-etq">Funciones extra y fallas</p>
+          <div class="pres-grilla" id="pres-extra"></div>
+          <button type="button" class="boton-mini" id="pres-limpiar">Dejar la máquina limpia</button>
+        </div>
+        <div class="pres-resultado" id="pres-resultado" hidden aria-live="polite"></div>
+      </details>
+
       <div class="bloque">
         <h3>Ropa</h3>
         <p class="bloque-estado" id="ropa-estado">El tambor está vacío.</p>
@@ -236,6 +249,7 @@
   <script src="js/panel/panel.js"></script>
   <script src="js/nucleo/consola.js"></script>
   <script src="js/animacion/demo.js"></script>
+  <script src="js/animacion/presentacion.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

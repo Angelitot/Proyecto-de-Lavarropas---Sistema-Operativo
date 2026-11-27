@@ -446,4 +446,42 @@
     s.control.presionar('ENCENDIDO');
     afirmar(s.control.encendido && s.ciclo.activo(), 'debía seguir encendido');
   });
+
+  // =====================================================================
+  grupo('Modo presentación (cada botón prepara su situación)');
+
+  prueba('Todos los botones del modo presentación dejan la situación esperada', () => {
+    const s = nuevo();
+    const E = L.crearEscenarios(s);
+    const ids = E.lista.map(e => e.id);
+    afirmar(ids.length >= 19, `faltan botones: ${ids.length}`);
+    const chequeo = {
+      f1: () => s.control.sel.programaId === 'sinteticos',
+      f2: () => s.ciclo.ropaKg > 4.4 && s.ciclo.ropaKg < 4.6,
+      f3: () => s.ciclo.litrosObjetivo === 50,
+      f4: () => s.ciclo.paso.tipo === 'VAPOR',
+      f5: () => s.ciclo.programa.id === 'rapido' && s.ciclo.paso.tipo === 'LAVADO',
+      f6: () => s.ciclo.programa.id === 'autolimpieza' && s.ciclo.paso.tipo === 'LAVADO',
+      f7: () => s.ciclo.estado === 'PROGRAMADO',
+      f8: () => !!s.alarmas.activas.E3,
+      f9: () => s.ciclo.pausas.has('tapa') && s.hw.tapaAbierta,
+      memoria: () => s.control.sel.programaId === 'rapido' && s.control.sel.rpm === 400,
+      temperatura: () => s.ciclo.sel.temp === 60 && s.ciclo.paso.tipo === 'CALENTAMIENTO',
+      rpm: () => s.ciclo.sel.rpm !== 800,
+      agregar: () => s.sensores.balanza().ropaKg > 5.3,
+      luz1959: () => !!s.energia.corte,
+      luz2000: () => !!s.energia.corte,
+      azar: () => s.hw.ropaKg() > 0,
+      desbalance: () => !!s.alarmas.activas.E4,
+      e1: () => !!s.alarmas.activas.E1,
+      e2: () => !!s.alarmas.activas.E2
+    };
+    ids.forEach(id => {
+      const r = E.ejecutar(id);
+      afirmar(r && r.lineas.length >= 2 && r.lineas.length <= 3, `${id}: debía explicar en 2 o 3 líneas`);
+      if (chequeo[id]) afirmar(chequeo[id](), `${id}: no quedó en la situación esperada`);
+    });
+    E.limpiar();
+    afirmar(s.ciclo.estado === 'REPOSO' && s.hw.ropaKg() === 0 && !s.energia.corte, 'la máquina debía quedar limpia');
+  });
 })(globalThis.LAVACRAN = globalThis.LAVACRAN || {});
