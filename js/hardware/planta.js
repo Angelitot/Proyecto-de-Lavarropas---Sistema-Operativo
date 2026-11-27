@@ -65,6 +65,8 @@
       if (!hw.energia) apagarActuadores();
 
       actualizarMotor(dt);
+      // Verificación independiente del mutex: si alguna vez pasara, se cuenta como violación
+      if (s.tina && (hw.valvulaFria + hw.valvulaCaliente > 0) && (hw.bomba || hw.motor.modo === 'girar')) s.tina.violaciones++;
 
       // Entrada de agua
       let entra = 0;
@@ -109,6 +111,7 @@
     };
 
     function apagarActuadores() {
+      if (s.tina) s.tina.liberarTodo();
       hw.valvulaFria = 0; hw.valvulaCaliente = 0;
       hw.bomba = false; hw.resistencia = false; hw.vapor = false;
       hw.motor.modo = 'apagado'; hw.motor.rpmObjetivo = 0;
@@ -177,15 +180,27 @@
     // ------------------------------------------------------------------
     // Actuadores (órdenes del SO). Sin energía no responden.
     // ------------------------------------------------------------------
+    // Los drivers piden la tina (mutex del núcleo) ANTES de energizar el actuador.
     hw.setValvulas = function (fria, caliente) {
       if (!hw.energia) return;
+      if (fria + caliente > 0) {
+        if (!s.tina.tomar('válvulas', 'entrada')) { hw.valvulaFria = 0; hw.valvulaCaliente = 0; return; }   // espera
+      } else s.tina.libera('válvulas');
       hw.valvulaFria = fria; hw.valvulaCaliente = caliente;
     };
-    hw.setBomba = on => { hw.bomba = hw.energia && !!on; };
+    hw.setBomba = function (on) {
+      if (!hw.energia) { hw.bomba = false; return; }
+      if (on) { if (!s.tina.tomar('bomba', 'salida')) { hw.bomba = false; return; } }
+      else s.tina.libera('bomba');
+      hw.bomba = !!on;
+    };
     hw.setResistencia = on => { hw.resistencia = hw.energia && !!on; };
     hw.setVapor = on => { hw.vapor = hw.energia && !!on; };
     hw.setMotor = function (modo, rpmObjetivo = 0, intensidad = 'normal') {
       if (!hw.energia) return;
+      if (modo === 'girar' && rpmObjetivo > 0) {                  // centrifugar: comparte la tina con la bomba
+        if (!s.tina.tomar('motor (centrifugado)', 'salida')) { modo = 'apagado'; rpmObjetivo = 0; }
+      } else s.tina.libera('motor (centrifugado)');
       hw.motor.modo = modo; hw.motor.rpmObjetivo = rpmObjetivo; hw.motor.intensidad = intensidad;
     };
 

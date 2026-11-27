@@ -361,6 +361,7 @@ h1, h2, h3 { margin: 0; }
 .t-FASE .tipo { color: #7FE3F5; }
 .t-ESTADO .tipo { color: #E8EEF1; }
 .t-SENSOR .tipo { color: #8EE6A8; }
+.t-MUTEX .tipo { color: #C9A8FF; }
 .t-ALERTA .tipo, .t-ERROR .tipo { color: #FF8C7A; }
 .t-ALERTA span:last-child { color: #FFD1C9; }
 .t-ENERGIA .tipo { color: #C7AEFF; }

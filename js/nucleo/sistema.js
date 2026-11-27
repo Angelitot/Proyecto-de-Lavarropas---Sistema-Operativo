@@ -27,6 +27,7 @@
     const s = { config: L.config };
     s.eeprom = opc.eeprom || L.crearEEPROM();
     s.kernel = L.crearKernel(s, opc);
+    s.tina = L.crearMutex(s, 'tina');   // recurso compartido: entrada vs salida de agua
     s.hw = L.crearPlanta(s);
     s.memoria = L.crearMemoria(s);
     s.sensores = L.crearSensores(s);

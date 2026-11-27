@@ -210,6 +210,8 @@
       $('gantt-caja').innerHTML = gantt();
       $('plan-tablas').innerHTML = `
         <table class="so-tabla"><thead><tr><th>Tarea</th><th>Nombre</th><th>Prior.</th><th>Período</th><th>Veces</th><th>Estado</th></tr></thead><tbody>${tareas}</tbody></table>
+        <p class="so-subtitulo">Recurso compartido: la tina (mutex)</p>
+        <p class="gantt-nota" style="margin-top:0">Ahora: <b>${esc(s.tina.estado())}</b>. Tomas: ${s.tina.tomas.toLocaleString('es')}, esperas: ${s.tina.esperas.toLocaleString('es')}, violaciones: ${s.tina.violaciones}. Entrada (válvulas) y salida (bomba, centrifugado) nunca la usan a la vez.</p>
         <p class="so-subtitulo">Interrupciones (se atienden antes que las tareas)</p>
         <table class="so-tabla"><thead><tr><th>Línea</th><th>Dispositivo</th><th>Prior.</th><th>Veces</th><th>Última</th></tr></thead><tbody>${irqs}</tbody></table>
         <p style="font-size:12.5px;color:var(--so-suave);margin-top:10px;max-width:60ch">En cada tick de 100 ms el núcleo atiende las interrupciones pendientes y después ejecuta, de mayor a menor prioridad, las tareas cuyo período se cumplió.</p>`;

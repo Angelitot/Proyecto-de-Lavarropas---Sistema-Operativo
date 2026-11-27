@@ -448,6 +448,53 @@
   });
 
 
+
+  // =====================================================================
+  grupo('Exclusión mutua de la tina (mutex del núcleo)');
+
+  prueba('Mutex: la bomba no deja abrir las válvulas hasta que la libera (ESPERA, TOMA, LIBERA)', () => {
+    const s = nuevo();
+    s.hw.setBomba(true);
+    s.hw.setValvulas(1, 0);
+    afirmar(s.hw.bomba && s.hw.valvulaFria === 0, 'las válvulas no debían abrir con la bomba encendida');
+    afirmar(contarLog(s, 'ESPERA: válvulas') === 1, 'debía registrar la espera una sola vez');
+    s.hw.setValvulas(1, 0);
+    afirmar(contarLog(s, 'ESPERA: válvulas') === 1, 'no debe repetir el aviso en cada tick');
+    s.hw.setBomba(false);
+    s.hw.setValvulas(1, 0);
+    afirmar(s.hw.valvulaFria === 1 && s.tina.clase === 'entrada', 'al liberarse la tina, las válvulas debían abrir');
+    s.hw.setMotor('girar', 800);
+    afirmar(s.hw.motor.modo === 'apagado', 'el motor no debe centrifugar mientras entra agua');
+    s.hw.setValvulas(0, 0);
+    s.hw.setMotor('girar', 800); s.hw.setBomba(true);
+    afirmar(s.hw.motor.modo === 'girar' && s.hw.bomba, 'bomba y centrifugado comparten la tina (misma clase)');
+    afirmar(contarLog(s, 'TOMA:') >= 4 && contarLog(s, 'LIBERA:') >= 2, 'toma/libera deben quedar en el registro');
+  });
+
+  prueba('Mutex: en un ciclo completo (con desbalance) nunca hay válvulas con bomba o centrifugado', () => {
+    ['normal', 'vapor'].forEach(id => {
+      const s = nuevo(); cargar(s, 5);
+      if (id === 'vapor') s.hw.provocarDesbalance(true);
+      iniciar(s, id, { temp: 0 });
+      let juntos = 0;
+      afirmar(hasta(s, () => s.ciclo.estado === 'FIN', 4 * 60 * MIN, () => {
+        if (s.hw.valvulaFria + s.hw.valvulaCaliente > 0 && (s.hw.bomba || s.hw.motor.modo === 'girar')) juntos++;
+      }), `${id}: no terminó`);
+      afirmar(juntos === 0 && s.tina.violaciones === 0, `${id}: coincidieron ${juntos} veces (violaciones: ${s.tina.violaciones})`);
+      afirmar(s.tina.tomas > 10, `${id}: el mutex casi no se usó (${s.tina.tomas} tomas)`);
+    });
+  });
+
+  prueba('Mutex: el corte de luz libera la tina y al volver todo funciona', () => {
+    const s = nuevo(); cargar(s, 4); iniciar(s, 'normal', { temp: 0 });
+    hastaPaso(s, 'LLENADO', 2 * MIN); s.avanzar(5000);
+    afirmar(s.tina.clase === 'entrada', 'llenando debía tener la tina');
+    s.energia.cortar(5 * MIN);
+    afirmar(s.tina.clase === null, 'sin energía la tina debía quedar libre');
+    s.energia.restaurarYa();
+    afirmar(hasta(s, () => s.ciclo.estado === 'FIN', 4 * 60 * MIN), 'debía terminar el programa');
+    afirmar(s.tina.violaciones === 0, 'hubo violaciones del mutex');
+  });
   // =====================================================================
   grupo('Planificador y línea de tiempo de la CPU');
 
@@ -471,7 +518,7 @@
     const s = nuevo();
     const E = L.crearEscenarios(s);
     const ids = E.lista.map(e => e.id);
-    afirmar(ids.length >= 19, `faltan botones: ${ids.length}`);
+    afirmar(ids.length >= 20, `faltan botones: ${ids.length}`);
     const chequeo = {
       f1: () => s.control.sel.programaId === 'sinteticos',
       f2: () => s.ciclo.ropaKg > 4.4 && s.ciclo.ropaKg < 4.6,
@@ -490,6 +537,7 @@
       luz2000: () => !!s.energia.corte,
       azar: () => s.hw.ropaKg() > 0,
       desbalance: () => !!s.alarmas.activas.E4,
+      mutex: () => s.tina.esperas > 0 && s.hw.valvulaFria === 0 && s.tina.violaciones === 0,
       e1: () => !!s.alarmas.activas.E1,
       e2: () => !!s.alarmas.activas.E2
     };

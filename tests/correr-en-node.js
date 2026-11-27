@@ -10,7 +10,7 @@ const vm = require('vm');
 const raiz = path.join(__dirname, '..');
 const ARCHIVOS = [
   'js/config.js', 'js/funciones.js', 'js/util.js',
-  'js/nucleo/eeprom.js', 'js/nucleo/kernel.js', 'js/nucleo/programas.js',
+  'js/nucleo/eeprom.js', 'js/nucleo/kernel.js', 'js/nucleo/mutex.js', 'js/nucleo/programas.js',
   'js/hardware/planta.js', 'js/sensores/sensores.js',
   'js/seguridad/alarmas.js', 'js/seguridad/tapa.js', 'js/seguridad/energia.js',
   'js/panel/memoria.js', 'js/panel/diferido.js', 'js/panel/control.js',

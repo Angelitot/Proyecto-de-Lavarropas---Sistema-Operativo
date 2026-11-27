@@ -272,6 +272,17 @@
             `No se pudo: muestra E4 y centrifuga a ${s.config.rpmReducidoDesbalance} rpm para no dañar la máquina.`];
         } },
 
+      { id: 'mutex', grupo: 'extra', etiqueta: 'Mutex tina', titulo: 'Extra · Exclusión mutua de la tina',
+        preparar() {
+          ponerRopa(4); programa('normal', { temp: 0 }); iniciar();
+          hastaPaso('DESAGOTE', 3 * 60 * MIN); k.avanzar(3000);
+          hw.setValvulas(1, 0);      // un programa con un error intenta llenar mientras desagota
+          return [
+            `La tina es un recurso compartido: ahora la usa «${s.tina.estado()}». Entrada (válvulas) y salida (bomba, centrifugado) nunca a la vez.`,
+            `Se intentó abrir las válvulas con la bomba trabajando: el mutex lo hizo ESPERAR (válvulas abiertas: ${hw.valvulaFria + hw.valvulaCaliente > 0 ? 'sí' : 'no'}). Mirá las líneas MUTEX del registro.`,
+            `En todo el ciclo: ${s.tina.tomas} tomas, ${s.tina.esperas} espera${s.tina.esperas === 1 ? '' : 's'} y ${s.tina.violaciones} violaciones.`];
+        } },
+
       { id: 'e1', grupo: 'extra', etiqueta: 'E1 sin agua', titulo: 'Extra · E1 falta de agua',
         preparar() {
           hw.canillaAbierta = false;
