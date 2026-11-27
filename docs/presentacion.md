@@ -4,7 +4,7 @@ Son **10 partes de unos 3 minutos**. Cada parte la presenta una persona; se pued
 
 **Antes de empezar:** abrir `index.html` (o la página de GitHub Pages), elegir velocidad **x60** y abrir la sección **Modo presentación** de la Mesa de pruebas. Cada botón deja la máquina limpia, prepara la situación sola y escribe 2 o 3 líneas con la explicación. Entre parte y parte conviene tocar **«Dejar la máquina limpia»**.
 
-**Cómo usar este guion:** cada parte tiene *Qué mostrar*, *Qué decir* (en palabras simples), *Código* (archivo y función para abrir si preguntan) y *Preguntas difíciles* con su respuesta. Cada integrante tiene que leer su parte, abrir su archivo y probar su botón varias veces antes del 14 de diciembre. Los números de las pruebas automáticas se pueden mostrar al final con `pruebas.html`.
+**Cómo usar este guion:** cada parte tiene *Qué mostrar*, *Qué decir* (en palabras simples), *Código* (archivo y función para abrir si preguntan) y *Preguntas difíciles* con su respuesta. Cada integrante tiene que leer su parte, abrir su archivo y probar su botón varias veces antes del 14 de diciembre. Los números de las pruebas automáticas se pueden mostrar al final con `pruebas.html`. Las imágenes de los diagramas para las diapositivas están en [`diagramas.md`](diagramas.md).
 
 | Parte | Tema | Botón del modo presentación |
 |---|---|---|

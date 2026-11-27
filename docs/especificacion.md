@@ -173,3 +173,6 @@ Están en `tests/pruebas.js` y se ven en `pruebas.html`.
 | 35 | Intentar llenar mientras la bomba desagota | El mutex de la tina hace esperar a las válvulas (líneas MUTEX en el registro) |
 | 36 | Corte de luz durante el pesaje (5 min / 20:00) | Repite el pesaje / desagota y vuelve a pesar; en los dos casos sigue |
 | 37 | Cada botón del modo presentación | Deja la situación preparada y la explica en 2 o 3 líneas |
+| 38 | Primer uso | La franja amarilla indica: abrir la tapa, cargar, cerrar, elegir programa e Inicio, y resalta el botón |
+| 39 | Modo simple | Oculta la mesa de pruebas técnica y el sistema operativo; queda la máquina y la ropa |
+| 40 | 60 °C sin agua caliente | Calienta con la resistencia de 2400 W (1 h a 1 h 40 min según la carga) y avisa cuánto tarda |

@@ -12,6 +12,7 @@ También funciona sin internet: descarga el repositorio y abre `index.html` con 
 
 ## Qué hay en la pantalla
 
+- **Modo simple / modo técnico** (botón de arriba) y una franja que indica el próximo paso a seguir.
 - **Panel de control**: perilla con 9 programas, pantalla digital y teclas (Temp., Nivel, Centrif., Diferido, M1–M3, Sonido, Inicio/Pausa).
 - **El lavarropas**: se ve el agua subir, la ropa girar, el vapor, la resistencia y el motor. «Ver por dentro» vuelve transparente el gabinete y muestra cada sensor con su lectura.
 - **Modo presentación** (arriba de la Mesa de pruebas): un botón por cada función del profesor y por cada extra; prepara la situación sola y explica qué decidió el SO y por qué.
@@ -44,6 +45,7 @@ La simulación corre a x60 (1 minuto de lavado = 1 segundo). «Adelantar fase» 
 Las reglas completas y los valores técnicos están en [`docs/especificacion.md`](docs/especificacion.md).
 Cómo funciona por dentro (planificador, interrupciones, máquina de estados) está en [`docs/arquitectura.md`](docs/arquitectura.md).
 Dónde está cada función del profesor (pantalla, código y prueba) está en [`docs/trazabilidad.md`](docs/trazabilidad.md), y el guion de la exposición de 30 minutos en [`docs/presentacion.md`](docs/presentacion.md).
+Para usarlo: [`docs/manual.md`](docs/manual.md). Imágenes de los diagramas para las diapositivas: [`docs/diagramas.md`](docs/diagramas.md).
 
 ## Reparto del trabajo
 
@@ -123,7 +125,7 @@ js/seguridad/         tapa, corte de luz, alarmas
 js/panel/             teclas, memoria de programas, inicio diferido, dibujo del panel
 js/animacion/         dibujo del lavarropas, sonidos, mesa de pruebas, modo presentación
 tests/                pruebas (también corren con: node tests/correr-en-node.js)
-docs/                 especificación, arquitectura, trazabilidad, guion de presentación y guía de Git
+docs/                 especificación, arquitectura, trazabilidad, guion, manual, diagramas y guía de Git
 assets/               logo de Alacrán Group
 ```
 
