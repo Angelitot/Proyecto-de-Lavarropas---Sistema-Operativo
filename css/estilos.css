@@ -391,3 +391,11 @@ h1, h2, h3 { margin: 0; }
   .perilla-cara { transition: none; }
   .lcd-tiempo.parpadea, .lcd-fases span.actual { animation: none; }
 }
+
+/* ---- Balanza (función 8) ---- */
+.balanza { margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: #fff; border: 2px solid #141410; font-size: 14px; }
+.balanza h3 { margin: 0 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+.balanza p { margin: 2px 0; }
+.balanza-cuenta { font-family: 'IBM Plex Mono', monospace; font-size: 13.5px; }
+.balanza.sobra { border-color: #B81C0E; background: #FDF0EE; }
+.balanza.sobra .balanza-margen { color: #8E1509; font-weight: 600; }

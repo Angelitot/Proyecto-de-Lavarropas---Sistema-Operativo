@@ -168,6 +168,24 @@
     cerca(s.sensores.sobrecarga.excesoKg, c.kg - 10, 0.06, 'exceso informado');
   });
 
+
+  prueba('Balanza: con la tapa abierta el SO informa tambor + agua + ropa y el margen al límite', () => {
+    const s = nuevo(); cargar(s, 4, 3); iniciar(s, 'normal', { temp: 0 });
+    hastaPaso(s, 'LAVADO');
+    s.hw.abrirTapa(); s.avanzar(1500);
+    const b = s.sensores.balanza();
+    cerca(b.ropaKg, 7, 0.1, 'ropa');
+    cerca(b.pesoKg, b.taraKg + b.aguaKg + b.ropaKg, 0.01, 'la cuenta debe cerrar');
+    afirmar(b.aguaKg > 20, `agua en la tina: ${b.aguaKg}`);
+    cerca(b.margenKg, 3, 0.1, 'faltan 3 kg para 10');
+    afirmar(contarLog(s, 'Balanza (tapa abierta)') === 1, 'debía registrar la cuenta al abrir');
+    agregar(s, 4); s.avanzar(1500);
+    const c2 = s.sensores.balanza();
+    cerca(c2.ropaKg, 11, 0.15, 'ropa con lo agregado');
+    afirmar(c2.margenKg < 0 && s.alarmas.activas.E3, 'debía sobrar 1 kg y marcar E3');
+    afirmar(s.alarmas.activas.E3.titulo.startsWith('Función 8'), 'E3 debía llamarse Función 8');
+  });
+
   // =====================================================================
   grupo('9 · Tapa de cierre suave (nunca se traba)');
 

@@ -183,8 +183,31 @@
         <p style="font-size:12.5px;color:var(--so-suave);margin-top:10px;max-width:60ch">En cada tick de 100 ms el núcleo atiende las interrupciones pendientes y después ejecuta, de mayor a menor prioridad, las tareas cuyo período se cumplió.</p>`;
     }
 
+    // ---------------- Balanza (con la tapa abierta y un ciclo en marcha) ----------------
+    function renderBalanza() {
+      const caja = $('balanza');
+      if (!caja) return;
+      const visible = s.ciclo.activo() && s.sensores.tapa.abierta;
+      caja.hidden = !visible;
+      if (!visible) return;
+      const b = s.sensores.balanza();
+      if (b.ropaKg == null) {
+        $('balanza-cuenta').innerHTML = `<b>${u.kg(b.pesoKg, 2)} kg</b> = tambor ${u.kg(b.taraKg, 0)} + agua y ropa`;
+        $('balanza-margen').textContent = 'La ropa todavía no se midió (el pesaje no terminó).';
+        caja.classList.remove('sobra');
+        return;
+      }
+      $('balanza-cuenta').innerHTML = `<b>${u.kg(b.pesoKg, 2)} kg</b> = tambor ${u.kg(b.taraKg, 0)} + agua ${u.kg(b.aguaKg)} + ropa ${u.kg(b.ropaKg)}`;
+      const lim = b.limiteKg === 0 ? 'tambor vacío' : `${u.kg(b.limiteKg, 0)} kg`;
+      $('balanza-margen').textContent = b.margenKg >= -s.ciclo.toleranciaKg()
+        ? `Límite de ropa: ${lim}. Faltan ${u.kg(Math.max(0, b.margenKg))} kg para llegar.`
+        : `Límite de ropa: ${lim}. Sobran ${u.kg(-b.margenKg)} kg: hay que sacar ropa.`;
+      caja.classList.toggle('sobra', b.margenKg < -s.ciclo.toleranciaKg());
+    }
+
     // ---------------- Cabecera ----------------
     C.render = function () {
+      renderBalanza();
       const ci = s.ciclo, k = s.kernel;
       const v = ci.estadoVisible();
       const chip = $('so-estado');

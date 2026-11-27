@@ -130,6 +130,30 @@
       S.sobrecarga.excesoKg = 0;
     };
 
+    /**
+     * Balanza (función 8): descompone lo que miden las celdas de carga.
+     *   peso total = tambor (tara) + agua + ropa
+     * La ropa es lo que el SO tiene registrado (más lo agregado con la tapa abierta);
+     * el agua es lo que sobra del peso (libre en la tina + absorbida por la ropa).
+     * Devuelve null si todavía no se midió la ropa (el pesaje no terminó).
+     */
+    S.balanza = function () {
+      const medida = cargaConocida();
+      const ropa = medida ? S.ropaEnVivoKg() : null;
+      const agua = ropa == null ? null : Math.max(0, S.pesoKg - c.taraKg - ropa);
+      const limite = s.ciclo.limiteKg();
+      return { pesoKg: S.pesoKg, taraKg: c.taraKg, aguaKg: agua, ropaKg: ropa, limiteKg: limite,
+        margenKg: ropa == null ? null : limite - ropa };
+    };
+
+    S.textoBalanza = function (b) {
+      b = b || S.balanza();
+      if (b.ropaKg == null) return `Peso total ${u.kg(b.pesoKg, 2)} kg = tambor ${u.kg(b.taraKg, 0)} + agua y ropa (la ropa todavía no se midió)`;
+      const lim = b.limiteKg === 0 ? 'tambor vacío' : `${u.kg(b.limiteKg, 0)} kg`;
+      const resto = b.margenKg >= 0 ? `faltan ${u.kg(b.margenKg)} kg para el límite` : `sobran ${u.kg(-b.margenKg)} kg sobre el límite`;
+      return `Peso total ${u.kg(b.pesoKg, 2)} kg = tambor ${u.kg(b.taraKg, 0)} + agua ${u.kg(b.aguaKg)} + ropa ${u.kg(b.ropaKg)}. Límite de ropa ${lim}: ${resto}`;
+    };
+
     /** Lo llama la ISR de la tapa (IRQ1) DESPUÉS de pausar: el agua ya está cortada. */
     S.alAbrirTapa = function () {
       S.tapa.abierta = true;
@@ -137,6 +161,7 @@
       S.tapa.agregadoKg = 0;
       S.muestras = [S.tapa.pesoAlAbrirKg];
       S.pesoKg = S.tapa.pesoAlAbrirKg;
+      if (s.ciclo.activo()) s.kernel.log('SENSOR', 'Función 8 · Balanza (tapa abierta): ' + S.textoBalanza());
     };
 
     /** Lo llama la ISR de la tapa al cerrarse. Confirma cuánta ropa quedó adentro. */
@@ -145,6 +170,12 @@
         const agregado = s.hw.leerPesoKg() - S.tapa.pesoAlAbrirKg;
         S.ropaEstimadaKg = Math.max(0, S.ropaEstimadaKg + agregado);
         if (S.revisarLimite(S.ropaEstimadaKg)) s.ciclo.cambiarCarga(S.ropaEstimadaKg);
+        S.tapa.abierta = false;
+        S.tapa.pesoAlAbrirKg = null;
+        S.tapa.agregadoKg = 0;
+        S.pesoKg = s.hw.leerPesoKg();
+        s.kernel.log('SENSOR', 'Función 8 · Balanza (tapa cerrada): ' + S.textoBalanza());
+        return;
       }
       S.tapa.abierta = false;
       S.tapa.pesoAlAbrirKg = null;
