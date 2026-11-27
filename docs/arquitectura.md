@@ -154,3 +154,13 @@ El núcleo publica eventos (`kernel.emit`) que la interfaz escucha sin tocar la 
 `log`, `ciclo:inicio`, `ciclo:paso`, `ciclo:pausa`, `ciclo:reanuda`, `ciclo:fin`, `tapa`, `energia`, `alarma`, `aviso`, `diferido`, `panel`.
 
 Así cada pareja trabaja en su archivo sin pisarse: la lógica no depende del dibujo y las pruebas corren sin abrir la página.
+
+
+## Exclusión mutua de la tina
+
+La tina es un recurso compartido: el agua no puede entrar y salir a la vez, y el motor no debe centrifugar mientras entra agua. El núcleo (`js/nucleo/mutex.js`) la entrega a **una clase por vez**: *entrada* (válvulas) o *salida* (bomba y centrifugado, que sí pueden compartirla). Los drivers de los actuadores en `js/hardware/planta.js` piden el mutex antes de energizar. Si hay conflicto el pedido **espera** (no bloquea: el SO lo reintenta en el próximo tick, así que no hay interbloqueo) y todo queda en el registro como `TOMA`, `LIBERA` y `ESPERA`.
+
+## Línea de tiempo de la CPU y memoria
+
+- El núcleo anota qué tarea o interrupción usó la CPU en cada tick (`k.marcar`); la pestaña **Planificador** lo dibuja como diagrama de Gantt de los últimos 3 s. Las tareas son cooperativas (no se expropian entre sí); las interrupciones sí cortan el flujo.
+- La pestaña **Memoria** muestra la RAM (estado del ciclo, se pierde con un corte) contra la EEPROM (checkpoint, favoritos, contador de lavados, sobreviven).

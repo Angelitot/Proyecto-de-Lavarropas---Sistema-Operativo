@@ -6,7 +6,7 @@ Proyecto de la materia Sistemas Operativos. Prototipo 1.
 **Pruébalo en el navegador:** https://angelitot.github.io/Proyecto-de-Lavarropas---Sistema-Operativo/
 También funciona sin internet: descarga el repositorio y abre `index.html` con doble clic.
 
-**Pruebas automáticas:** [`pruebas.html`](pruebas.html) verifica las 33 reglas acordadas en segundos.
+**Pruebas automáticas:** [`pruebas.html`](pruebas.html) verifica las 41 reglas acordadas en segundos.
 
 ![Simulador LAVACRÁN: panel, lavarropas por dentro, mesa de pruebas y consola del sistema operativo](docs/img/simulador.jpg)
 
@@ -14,8 +14,9 @@ También funciona sin internet: descarga el repositorio y abre `index.html` con 
 
 - **Panel de control**: perilla con 9 programas, pantalla digital y teclas (Temp., Nivel, Centrif., Diferido, M1–M3, Sonido, Inicio/Pausa).
 - **El lavarropas**: se ve el agua subir, la ropa girar, el vapor, la resistencia y el motor. «Ver por dentro» vuelve transparente el gabinete y muestra cada sensor con su lectura.
+- **Modo presentación** (arriba de la Mesa de pruebas): un botón por cada función del profesor y por cada extra; prepara la situación sola y explica qué decidió el SO y por qué.
 - **Mesa de pruebas**: simula el mundo real: cargar ropa (también una cantidad al azar, de 0,5 a 15 kg), abrir la tapa, cortar la luz, cerrar la canilla, tapar el desagote, amontonar la ropa.
-- **Sistema operativo**: el plan de pasos del ciclo, los sensores, el planificador de tareas, las interrupciones y el registro de todo lo que decide el SO.
+- **Sistema operativo**: el plan de pasos del ciclo, los sensores, el planificador (con el diagrama de Gantt de la CPU y el mutex de la tina), la memoria (RAM contra EEPROM) y el registro de todo lo que decide el SO.
 
 La simulación corre a x60 (1 minuto de lavado = 1 segundo). «Adelantar fase» salta al paso siguiente.
 
@@ -42,6 +43,7 @@ La simulación corre a x60 (1 minuto de lavado = 1 segundo). «Adelantar fase» 
 
 Las reglas completas y los valores técnicos están en [`docs/especificacion.md`](docs/especificacion.md).
 Cómo funciona por dentro (planificador, interrupciones, máquina de estados) está en [`docs/arquitectura.md`](docs/arquitectura.md).
+Dónde está cada función del profesor (pantalla, código y prueba) está en [`docs/trazabilidad.md`](docs/trazabilidad.md), y el guion de la exposición de 30 minutos en [`docs/presentacion.md`](docs/presentacion.md).
 
 ## Reparto del trabajo
 
@@ -114,14 +116,14 @@ index.html            simulador
 pruebas.html          pruebas automáticas en el navegador
 css/estilos.css
 js/config.js          todos los valores técnicos en un solo lugar
-js/nucleo/            núcleo: reloj, interrupciones, planificador, ciclo, programas, EEPROM, consola
+js/nucleo/            núcleo: reloj, interrupciones, planificador, mutex, ciclo, programas, EEPROM, consola
 js/hardware/          lavarropas físico simulado (agua, motor, ropa, sensores, actuadores)
 js/sensores/          carga, nivel automático, sobrecarga, desbalance
 js/seguridad/         tapa, corte de luz, alarmas
 js/panel/             teclas, memoria de programas, inicio diferido, dibujo del panel
-js/animacion/         dibujo del lavarropas, sonidos, mesa de pruebas
+js/animacion/         dibujo del lavarropas, sonidos, mesa de pruebas, modo presentación
 tests/                pruebas (también corren con: node tests/correr-en-node.js)
-docs/                 especificación, arquitectura y guía de Git
+docs/                 especificación, arquitectura, trazabilidad, guion de presentación y guía de Git
 assets/               logo de Alacrán Group
 ```
 
