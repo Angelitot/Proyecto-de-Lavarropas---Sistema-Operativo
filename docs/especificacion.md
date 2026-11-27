@@ -169,3 +169,7 @@ Están en `tests/pruebas.js` y se ven en `pruebas.html`.
 | 31 | 400 cargas al azar | Siempre entre 0,5 y 15 kg, las prendas suman justo ese peso, y una parte pasa los 10 kg |
 | 32 | Meter 15 kg y una prenda más | La prenda de más no entra |
 | 33 | Carga al azar de más de 10 kg y presionar Inicio | E3 con el exceso correcto y sin cargar agua |
+| 34 | Abrir la tapa con el ciclo en marcha | La balanza muestra «peso total = tambor + agua + ropa» y cuánto falta o sobra para el límite |
+| 35 | Intentar llenar mientras la bomba desagota | El mutex de la tina hace esperar a las válvulas (líneas MUTEX en el registro) |
+| 36 | Corte de luz durante el pesaje (5 min / 20:00) | Repite el pesaje / desagota y vuelve a pesar; en los dos casos sigue |
+| 37 | Cada botón del modo presentación | Deja la situación preparada y la explica en 2 o 3 líneas |
