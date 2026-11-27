@@ -10,6 +10,10 @@
  *    ejecuta, de mayor a menor prioridad, las tareas cuyo período se cumplió.
  *  - Bus de eventos para que la interfaz se entere de lo que pasa.
  *  - Registro (log) de todo lo anterior.
+ *  - Traza de la CPU de los últimos 6 s simulados, que dibuja el Gantt de la consola.
+ *
+ * Planificación: las tareas son COOPERATIVAS (una tarea que empezó termina sin que otra
+ * la expropie); las interrupciones SÍ cortan el flujo y se atienden antes que las tareas.
  *
  * Responsable: Pareja 3 (núcleo).
  */
@@ -30,7 +34,8 @@
       pendientes: [],
       atendiendo: false,
       registro: [],
-      oyentes: {}
+      oyentes: {},
+      traza: []              // últimos ticks: qué tarea o interrupción usó la CPU (para el diagrama de Gantt)
     };
 
     // ---------- Bus de eventos ----------
@@ -41,6 +46,15 @@
     k.emit = function (evento, datos) {
       (k.oyentes[evento] || []).slice().forEach(fn => fn(datos));
       (k.oyentes['*'] || []).slice().forEach(fn => fn(evento, datos));
+    };
+
+    // ---------- Traza de la CPU (diagrama de Gantt) ----------
+    const TICKS_TRAZA = 60;
+    /** Anota que la CPU atendió algo (tarea o interrupción) durante el tick actual. */
+    k.marcar = function (id, tipo) {
+      k.traza.push({ tick: k.ticks, id, tipo });
+      const minimo = k.ticks - TICKS_TRAZA;
+      while (k.traza.length && k.traza[0].tick < minimo) k.traza.shift();
     };
 
     // ---------- Registro ----------
@@ -82,6 +96,7 @@
           const e = k.irqs[p.num];
           e.cuenta++;
           e.ultimaMs = k.relojMs;
+          k.marcar(p.num, 'irq');
           if (!e.silenciosa) k.log('IRQ', `${p.num} ${e.nombre}${p.datos.detalle ? ': ' + p.datos.detalle : ''}`);
           if (!e.isr) continue;
           try { e.isr(p.datos); } catch (err) {
@@ -115,13 +130,14 @@
         s.energia.tickSinEnergia();
         return;
       }
-      if (k.irqs.IRQ0) { k.irqs.IRQ0.cuenta++; k.irqs.IRQ0.ultimaMs = k.relojMs; }
+      if (k.irqs.IRQ0) { k.irqs.IRQ0.cuenta++; k.irqs.IRQ0.ultimaMs = k.relojMs; k.marcar('IRQ0', 'irq'); }
       for (const t of k.tareas) {
         if (!k.enEjecucion) break;               // una tarea pudo provocar un corte
         if (t.ultimaMs === null || k.relojMs - t.ultimaMs >= t.periodoMs) {
           const dtTarea = t.ultimaMs === null ? t.periodoMs : k.relojMs - t.ultimaMs;
           t.ultimaMs = k.relojMs;
           t.ejecuciones++;
+          k.marcar(t.id, 'tarea');
           t.estado = 'EJECUTANDO';
           let r;
           try { r = t.fn(dtTarea); } catch (err) {

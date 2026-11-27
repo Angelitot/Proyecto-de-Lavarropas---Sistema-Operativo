@@ -447,6 +447,23 @@
     afirmar(s.control.encendido && s.ciclo.activo(), 'debía seguir encendido');
   });
 
+
+  // =====================================================================
+  grupo('Planificador y línea de tiempo de la CPU');
+
+  prueba('La traza de la CPU registra cada tarea según su período y las interrupciones', () => {
+    const s = nuevo();
+    s.avanzar(3000);
+    const ult = s.kernel.ticks;
+    const cuenta = id => s.kernel.traza.filter(m => m.id === id && m.tick > ult - 30).length;
+    afirmar(cuenta('T1') === 30, `T1 (100 ms) corrió ${cuenta('T1')} veces en 3 s`);
+    afirmar(cuenta('T3') === 15, `T3 (200 ms) corrió ${cuenta('T3')} veces en 3 s`);
+    afirmar(cuenta('T2') === 3 && cuenta('T4') === 3, `T2: ${cuenta('T2')}, T4: ${cuenta('T4')} (cada 1 s)`);
+    afirmar(cuenta('IRQ0') === 30, 'el temporizador interrumpe en cada tick');
+    s.hw.abrirTapa();
+    afirmar(s.kernel.traza.some(m => m.id === 'IRQ1' && m.tipo === 'irq'), 'abrir la tapa debía quedar anotado como IRQ1');
+    afirmar(s.kernel.traza.length <= 60 * 8, 'la traza no debe crecer sin límite');
+  });
   // =====================================================================
   grupo('Modo presentación (cada botón prepara su situación)');
 

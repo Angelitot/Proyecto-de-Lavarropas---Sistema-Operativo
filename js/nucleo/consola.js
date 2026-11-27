@@ -19,7 +19,7 @@
   L.crearConsola = function (s) {
     const $ = id => document.getElementById(id);
     const u = L.util;
-    const C = { vista: 'ciclo', firmaPlan: '', pegado: true };
+    const C = { vista: 'ciclo', firmaPlan: '', pegado: true, congelado: false, trazaCongelada: null, tickCongelado: 0 };
 
     // ---------------- Pestañas ----------------
     const pestanas = ['ciclo', 'sensores', 'planificador'];
@@ -171,17 +171,57 @@
       $('so-sensores').innerHTML = html + `<p class="so-subtitulo">Actuadores</p><div class="actuadores">${chips}</div>`;
     }
 
+    const TICKS_GANTT = 30;      // 30 ticks de 100 ms = 3 s simulados
+    /** Diagrama de Gantt: una fila por tarea y por interrupción, una columna por tick. */
+    function gantt() {
+      const k = s.kernel;
+      const traza = C.congelado && C.trazaCongelada ? C.trazaCongelada : k.traza;
+      const ultimo = C.congelado && C.trazaCongelada ? C.tickCongelado : k.ticks;
+      const desde = ultimo - TICKS_GANTT + 1;
+      const usados = new Set(traza.filter(m => m.tick >= desde).map(m => m.tick + ':' + m.id));
+      const filas = [
+        ...k.tareas.map(t => ({ id: t.id, etq: `${t.id} ${t.nombre}`, clase: 'tarea' })),
+        ...Object.values(k.irqs).sort((a, b) => a.prioridad - b.prioridad).map(e => ({ id: e.num, etq: `${e.num} ${e.nombre}`, clase: 'irq' }))
+      ];
+      const cab = Array.from({ length: TICKS_GANTT }, (_, i) => `<i class="${(desde + i) % 10 === 0 ? 'seg' : ''}"></i>`).join('');
+      const cuerpo = filas.map(f => {
+        let celdas = '';
+        for (let i = 0; i < TICKS_GANTT; i++) celdas += `<i class="${usados.has((desde + i) + ':' + f.id) ? 'on ' + f.clase : ''}${(desde + i) % 10 === 0 ? ' seg' : ''}"></i>`;
+        return `<div class="gantt-fila"><span class="gantt-etq">${esc(f.etq)}</span><span class="gantt-celdas">${celdas}</span></div>`;
+      }).join('');
+      return `<div class="gantt" aria-label="Línea de tiempo de la CPU, últimos 3 segundos simulados">
+        <div class="gantt-fila gantt-cab"><span class="gantt-etq">3 s simulados (1 columna = 1 tick)</span><span class="gantt-celdas">${cab}</span></div>${cuerpo}</div>`;
+    }
+
     function vistaPlanificador() {
       const k = s.kernel;
       const tareas = k.tareas.map(t => `<tr><td>${t.id}</td><td class="txt">${esc(t.nombre)}</td><td>${t.prioridad}</td><td>${t.periodoMs >= 1000 ? t.periodoMs / 1000 + ' s' : t.periodoMs + ' ms'}</td><td>${t.ejecuciones.toLocaleString('es')}</td><td class="txt">${!k.enEjecucion ? 'sin CPU' : t.estado.toLowerCase()}</td></tr>`).join('');
       const irqs = Object.values(k.irqs).sort((a, b) => a.prioridad - b.prioridad)
         .map(e => `<tr><td>${e.num}</td><td class="txt">${esc(e.nombre)}</td><td>${e.prioridad}</td><td>${e.cuenta.toLocaleString('es')}</td><td>${e.ultimaMs != null ? u.hora(e.ultimaMs) : '—'}</td></tr>`).join('');
-      $('so-planificador').innerHTML = `
+      // El esqueleto se arma una sola vez (así la casilla «Congelar» no se reemplaza mientras se hace clic)
+      if (!$('chk-gantt')) {
+        $('so-planificador').innerHTML = `
+          <div class="gantt-barra"><p class="so-subtitulo">Línea de tiempo de la CPU</p>
+            <label class="interruptor interruptor-mini"><input type="checkbox" id="chk-gantt"><span>Congelar</span></label></div>
+          <div id="gantt-caja"></div>
+          <p class="gantt-nota"><b>Las tareas son cooperativas:</b> una tarea que empezó se ejecuta hasta terminar y ninguna otra la expropia; la prioridad solo decide cuál corre primero en cada tick. <b>Las interrupciones sí cortan el flujo:</b> se atienden antes que las tareas (la NMI antes que todas). Con velocidad x60 el diagrama corre muy rápido: usá x1 o «Congelar».</p>
+          <div id="plan-tablas"></div>`;
+      }
+      $('gantt-caja').innerHTML = gantt();
+      $('plan-tablas').innerHTML = `
         <table class="so-tabla"><thead><tr><th>Tarea</th><th>Nombre</th><th>Prior.</th><th>Período</th><th>Veces</th><th>Estado</th></tr></thead><tbody>${tareas}</tbody></table>
         <p class="so-subtitulo">Interrupciones (se atienden antes que las tareas)</p>
         <table class="so-tabla"><thead><tr><th>Línea</th><th>Dispositivo</th><th>Prior.</th><th>Veces</th><th>Última</th></tr></thead><tbody>${irqs}</tbody></table>
         <p style="font-size:12.5px;color:var(--so-suave);margin-top:10px;max-width:60ch">En cada tick de 100 ms el núcleo atiende las interrupciones pendientes y después ejecuta, de mayor a menor prioridad, las tareas cuyo período se cumplió.</p>`;
     }
+
+    $('so-planificador').addEventListener('change', e => {
+      if (e.target.id !== 'chk-gantt') return;
+      C.congelado = e.target.checked;
+      C.trazaCongelada = C.congelado ? s.kernel.traza.slice() : null;
+      C.tickCongelado = s.kernel.ticks;
+      C.render();
+    });
 
     // ---------------- Balanza (con la tapa abierta y un ciclo en marcha) ----------------
     function renderBalanza() {
@@ -199,10 +239,11 @@
       }
       $('balanza-cuenta').innerHTML = `<b>${u.kg(b.pesoKg, 2)} kg</b> = tambor ${u.kg(b.taraKg, 0)} + agua ${u.kg(b.aguaKg)} + ropa ${u.kg(b.ropaKg)}`;
       const lim = b.limiteKg === 0 ? 'tambor vacío' : `${u.kg(b.limiteKg, 0)} kg`;
-      $('balanza-margen').textContent = b.margenKg >= -s.ciclo.toleranciaKg()
-        ? `Límite de ropa: ${lim}. Faltan ${u.kg(Math.max(0, b.margenKg))} kg para llegar.`
-        : `Límite de ropa: ${lim}. Sobran ${u.kg(-b.margenKg)} kg: hay que sacar ropa.`;
-      caja.classList.toggle('sobra', b.margenKg < -s.ciclo.toleranciaKg());
+      const sobra = b.margenKg < -s.ciclo.toleranciaKg();
+      $('balanza-margen').textContent = sobra
+        ? `Límite de ropa: ${lim}. Sobran ${u.kg(-b.margenKg)} kg: hay que sacar ropa.`
+        : `Límite de ropa: ${lim}. Faltan ${u.kg(Math.max(0, b.margenKg))} kg para llegar.`;
+      caja.classList.toggle('sobra', sobra);
     }
 
     // ---------------- Cabecera ----------------

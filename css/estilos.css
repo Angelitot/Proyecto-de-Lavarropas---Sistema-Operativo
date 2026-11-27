@@ -412,3 +412,17 @@ h1, h2, h3 { margin: 0; }
 .pres-resultado h4 { margin: 0 0 6px; font-size: 14px; }
 .pres-resultado ul { margin: 0; padding-left: 18px; }
 .pres-resultado li { margin-bottom: 4px; }
+
+/* ---- Gantt de la CPU ---- */
+.gantt-barra { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.gantt { margin: 6px 0 8px; font-size: 11.5px; }
+.gantt-fila { display: grid; grid-template-columns: 170px 1fr; align-items: center; gap: 8px; padding: 1px 0; }
+.gantt-etq { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--so-suave); font-family: 'IBM Plex Mono', monospace; }
+.gantt-celdas { display: grid; grid-template-columns: repeat(30, 1fr); gap: 1px; height: 13px; }
+.gantt-celdas i { background: rgba(255,255,255,.07); border-radius: 1px; }
+.gantt-celdas i.seg { box-shadow: inset 1px 0 0 rgba(255,255,255,.28); }
+.gantt-celdas i.on.tarea { background: #4FB6E8; }
+.gantt-celdas i.on.irq { background: #F0B14A; }
+.gantt-cab .gantt-celdas { height: 6px; }
+.gantt-nota { font-size: 12.5px; color: var(--so-suave); max-width: 62ch; margin: 8px 0 12px; }
+.interruptor-mini { padding: 0; font-size: 13px; }
