@@ -25,6 +25,7 @@
         <button type="button" data-vel="10" aria-pressed="false">x10</button>
         <button type="button" data-vel="60" aria-pressed="true">x60</button>
       </div>
+      <button type="button" class="boton-borde" id="btn-modo" aria-pressed="false" title="Modo simple: solo la máquina y la ropa. Modo técnico: también la mesa de pruebas y el sistema operativo.">Modo simple</button>
       <button type="button" class="boton-borde" id="btn-adelantar" title="Simula rápido hasta que termine el paso actual">Adelantar fase</button>
     </div>
   </header>
@@ -32,6 +33,7 @@
   <main class="escenario">
     <!-- ===================== LAVARROPAS ===================== -->
     <section class="col-maquina" aria-label="Lavarropas LAVACRÁN">
+      <p class="proximo" id="proximo" role="status" aria-live="polite"></p>
       <div class="consola-maquina" id="panel" aria-label="Panel de control">
         <div class="panel-fila">
           <div class="perilla-zona" id="perilla-zona">
@@ -112,7 +114,7 @@
       <h2 id="t-pruebas">Mesa de pruebas</h2>
       <p class="intro">Acá se simula el mundo real: la ropa, la tapa, la luz y las fallas. El lavarropas no sabe nada de esto: se entera solo por sus sensores.</p>
 
-      <details class="presentacion" id="presentacion">
+      <details class="presentacion tecnico" id="presentacion">
         <summary>Modo presentación</summary>
         <p class="nota">Cada botón deja la máquina limpia, prepara la situación sola y explica qué decidió el sistema operativo y por qué.</p>
         <div id="pres-botones">
@@ -142,7 +144,7 @@
         <p class="nota">«Cargar al azar» carga entre 0,5 y 15 kg, así que a veces pasa el límite de 10 kg. En el tambor no entran más de 15 kg.</p>
       </div>
 
-      <div class="bloque">
+      <div class="bloque tecnico">
         <h3>Corte de luz</h3>
         <p class="bloque-estado" id="luz-estado">Hay luz.</p>
         <div class="segmentos segmentos-claros" id="duraciones" role="group" aria-label="Duración del corte">
@@ -157,7 +159,7 @@
         </div>
       </div>
 
-      <div class="bloque">
+      <div class="bloque tecnico">
         <h3>Instalación y fallas</h3>
         <label class="interruptor"><input type="checkbox" id="chk-caliente" checked><span>Agua caliente conectada</span></label>
         <label class="interruptor"><input type="checkbox" id="chk-canilla"><span>Canilla cerrada (falta de agua, E1)</span></label>
@@ -169,7 +171,7 @@
         <p class="nota">El desbalance se nota recién al centrifugar.</p>
       </div>
 
-      <div class="bloque">
+      <div class="bloque tecnico">
         <h3>Memoria</h3>
         <p class="bloque-estado" id="lavados-estado">0 lavados desde la última autolimpieza.</p>
         <div class="fila-botones">
@@ -178,7 +180,7 @@
         </div>
       </div>
 
-      <details class="guia">
+      <details class="guia tecnico">
         <summary>Cómo probar cada función</summary>
         <ul class="lista-funciones">
           <li><b>Función 1 · Panel digital:</b> gira la perilla y usa Temp., Nivel y Centrif. La pantalla muestra el tiempo estimado.</li>
@@ -196,7 +198,7 @@
     </section>
 
     <!-- ===================== SISTEMA OPERATIVO ===================== -->
-    <section class="col-so" aria-labelledby="t-so">
+    <section class="col-so tecnico" aria-labelledby="t-so">
       <div class="so-cabecera">
         <h2 id="t-so">Sistema operativo</h2>
         <span class="so-estado" id="so-estado">REPOSO</span>

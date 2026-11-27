@@ -438,3 +438,13 @@ h1, h2, h3 { margin: 0; }
 .mem-rom { border-left: 4px solid #8EE6A8; }
 .mem-rom h4 small { color: #8EE6A8; }
 .mem-col .so-datos { grid-template-columns: 1fr; margin-bottom: 8px; }
+
+/* ---- Guía de primer uso y modo simple ---- */
+.proximo { margin: 0 0 10px; padding: 9px 14px; border-radius: 10px; background: #FFF4D6; border: 2px solid #F0B14A; font-weight: 600; font-size: 14.5px; }
+.resalta { outline: 3px solid #F0B14A; outline-offset: 3px; animation: pulso-guia 1.3s ease-in-out infinite; }
+@keyframes pulso-guia { 50% { outline-color: rgba(240, 177, 74, .25); } }
+@media (prefers-reduced-motion: reduce) { .resalta { animation: none; } }
+body.modo-simple .tecnico { display: none; }
+@media (min-width: 1661px) {
+  body.modo-simple .escenario { grid-template-columns: minmax(0, 620px) minmax(320px, 520px); grid-template-areas: "maquina pruebas"; justify-content: center; }
+}

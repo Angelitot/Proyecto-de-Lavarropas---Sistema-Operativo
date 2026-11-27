@@ -158,8 +158,45 @@
       location.reload();
     });
 
+    // ---------------- Guía de primer uso: resalta el próximo paso ----------------
+    const RESALTABLES = ['#btn-tapa', '#tecla-inicio', '.tecla-encendido', '.fila-carga', '#btn-volver-luz'];
+    function guia() {
+      const hw = s.hw, ci = s.ciclo, al = s.alarmas.principal();
+      if (s.energia.corte) return ['Hay un corte de luz. Esperá a que vuelva o tocá «Volver a dar luz ahora».', '#btn-volver-luz'];
+      if (!s.control.encendido) return ['Encendé el lavarropas con el botón de arriba a la izquierda.', '.tecla-encendido'];
+      if (ci.estado === 'PROGRAMADO') return ['Inicio diferido: está esperando la hora. «Adelantar fase» salta a la hora de inicio.', null];
+      if (ci.activo()) {
+        if (al && al.detiene) return [`Hay un aviso en la pantalla (${al.codigo}). Solucioná el problema y presioná Inicio o sacá ropa si sobra.`, null];
+        if (ci.pausas.has('tapa')) return ['La tapa está abierta y el lavado en pausa. Cerrala para continuar.', '#btn-tapa'];
+        return ['Lavando. Mirá la pantalla del panel; podés abrir la tapa para agregar ropa o probar cortes de luz.', null];
+      }
+      if (ci.estado === 'FIN') return ['Terminó el lavado. Abrí la tapa y sacá la ropa.', '#btn-tapa'];
+      const ropa = hw.ropaKg() > 0 || D.pendienteKg > 0;
+      if (!hw.tapaAbierta && !ropa) return ['Paso 1 de 4 · Abrí la tapa.', '#btn-tapa'];
+      if (hw.tapaAbierta && !ropa) return ['Paso 2 de 4 · Cargá ropa con los botones de «Ropa».', '.fila-carga'];
+      if (hw.tapaAbierta) return ['Paso 3 de 4 · Cerrá la tapa.', '#btn-tapa'];
+      return ['Paso 4 de 4 · Elegí el programa con la perilla y presioná Inicio / Pausa.', '#tecla-inicio'];
+    }
+    function renderGuia() {
+      const [texto, objetivo] = guia();
+      if (D.cacheGuia !== texto) { D.cacheGuia = texto; $('proximo').textContent = texto; }
+      RESALTABLES.forEach(sel => document.querySelectorAll(sel).forEach(el => el.classList.toggle('resalta', sel === objetivo)));
+    }
+
+    // ---------------- Modo simple / modo técnico ----------------
+    const btnModo = $('btn-modo');
+    function fijarModo(simple) {
+      document.body.classList.toggle('modo-simple', simple);
+      btnModo.setAttribute('aria-pressed', String(simple));
+      btnModo.textContent = simple ? 'Modo técnico' : 'Modo simple';
+      s.eeprom.escribir('modoSimple', simple);
+    }
+    btnModo.addEventListener('click', () => fijarModo(!document.body.classList.contains('modo-simple')));
+    fijarModo(s.eeprom.leer('modoSimple') === true);
+
     // ---------------- Estado (4 veces por segundo) ----------------
     D.render = function () {
+      renderGuia();
       const hw = s.hw, ahora = performance.now();
       const kg = hw.ropaKg(), n = hw.prendas.length;
       const base = n ? `En el tambor hay <strong>${u.kg(kg)} kg</strong> en ${n} prenda${n === 1 ? '' : 's'} (dato real del simulador).`
