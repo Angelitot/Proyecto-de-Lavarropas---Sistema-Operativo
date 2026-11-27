@@ -26,7 +26,7 @@
         T.ultimaAperturaMs = s.kernel.relojMs;
         if (s.hw.vapor) {
           s.hw.setVapor(false);
-          s.kernel.log('SEGURIDAD', 'Vapor cortado al instante: la tapa se abrió');
+          s.kernel.log('SEGURIDAD', 'Función 9 · Vapor cortado al instante: la tapa se abrió');
         }
         if (ciclo.activo()) {
           ciclo.pausar('tapa');                    // también corta el agua: así se puede medir la ropa agregada
@@ -37,7 +37,7 @@
       } else if (ciclo.activo()) {
         s.sensores.alCerrarTapa();
         if (s.sensores.sobrecarga.activa) {
-          s.kernel.log('ALERTA', 'La tapa se cerró pero la ropa supera el límite: no continúa');
+          s.kernel.log('ALERTA', 'Función 8 · La tapa se cerró pero la ropa supera el límite: no continúa');
         }
         ciclo.reanudar('tapa');
       }

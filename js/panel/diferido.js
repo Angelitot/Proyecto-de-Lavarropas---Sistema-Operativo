@@ -25,7 +25,7 @@
       D.sel.diferidoMin = 0;
       s.ciclo.estado = 'PROGRAMADO';
       s.memoria.guardarUltimo(sel);
-      s.kernel.log('ESTADO', `Inicio diferido: comienza en ${u.hmm(minutos * 60000)} h, a las ${u.hora(D.inicioMs).slice(0, 5)}`);
+      s.kernel.log('ESTADO', `Función 7 · Inicio diferido: comienza en ${u.hmm(minutos * 60000)} h, a las ${u.hora(D.inicioMs).slice(0, 5)}`);
       s.kernel.emit('diferido', { activo: true });
       s.energia.guardar('inicio diferido');
     };

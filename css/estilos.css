@@ -291,7 +291,8 @@ h1, h2, h3 { margin: 0; }
 .prenda small { font-weight: 400; color: var(--texto-suave); }
 .guia { border-top: 1px solid #DCE2E5; padding-top: 12px; }
 .guia summary { cursor: pointer; font-weight: 700; }
-.guia ol { padding-left: 20px; margin: 10px 0 0; font-size: 14px; }
+.guia ol, .guia ul { padding-left: 20px; margin: 10px 0 0; font-size: 14px; }
+.guia ul.lista-funciones { list-style: none; padding-left: 0; }
 .guia li { margin-bottom: 6px; }
 
 /* ------------------------------------------------------------ sistema operativo */

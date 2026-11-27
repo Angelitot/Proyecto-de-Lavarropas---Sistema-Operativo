@@ -30,14 +30,14 @@ La simulación corre a x60 (1 minuto de lavado = 1 segundo). «Adelantar fase» 
 | 5 | Lavado rápido | Hasta 3 kg, termina en menos de 30 min | `js/nucleo/programas.js` |
 | 6 | Autolimpieza del tambor | Solo con el tambor vacío. Avisa cada 30 lavados | `js/nucleo/programas.js`, `js/panel/memoria.js` |
 | 7 | Inicio diferido | "Inicia en X horas": de 30 min a 24 h | `js/panel/diferido.js` |
-| 8 | Carga excesiva | Máximo 10 kg; Sintéticos 5 kg, Delicado y Rápido 3 kg. Código E3 | `js/sensores/sensores.js` |
+| 8 | Carga desequilibrada (excede el kilaje) | Máximo 10 kg; Sintéticos 5 kg, Delicado y Rápido 3 kg. Código E3, que en pantalla se muestra como «Función 8» | `js/sensores/sensores.js` |
 | 9 | Tapa de cierre suave | Nunca se traba. Abrir = pausa; cerrar = sigue solo | `js/seguridad/tapa.js` |
 | + | Memoria de programas | M1, M2, M3 (mantener 1,5 s para guardar) y recuerda el último usado | `js/panel/memoria.js` |
 | + | Selección de temperatura | Fría, 30, 40 y 60 °C. Usa el agua caliente de red si está conectada | `js/nucleo/ciclo.js` |
 | + | Centrifugado ajustable | Sin, 400, 600 y 800 rpm. Se puede cambiar con el programa en marcha | `js/panel/control.js` |
 | + | Agregar ropa en marcha | En cualquier momento. Si pasa el límite se detiene hasta que se saque el exceso | `js/sensores/sensores.js` |
 | + | Corte de luz | Hasta 19:59 continúa donde quedó; desde 20:00 desagota y reinicia el programa | `js/seguridad/energia.js` |
-| + | Desbalance al centrifugar | Redistribuye la ropa hasta 3 veces; si no puede, centrifuga a 400 rpm (E4) | `js/nucleo/ciclo.js` |
+| + | Desbalance al centrifugar (E4, función extra) | Redistribuye la ropa hasta 3 veces; si no puede, centrifuga a 400 rpm (E4) | `js/nucleo/ciclo.js` |
 | + | Fallas | E1 falta de agua, E2 desagote tapado | `js/seguridad/alarmas.js` |
 
 Las reglas completas y los valores técnicos están en [`docs/especificacion.md`](docs/especificacion.md).

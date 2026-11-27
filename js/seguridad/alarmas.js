@@ -3,8 +3,8 @@
  *
  *  E1  Falta de agua      (detiene)  las válvulas abren pero el nivel no sube en 90 s
  *  E2  Desagote tapado    (detiene)  la bomba funciona pero el nivel no baja en 90 s
- *  E3  Sobrecarga         (detiene)  la ropa supera el límite del programa
- *  E4  Desbalance         (aviso)    no se pudo equilibrar: centrifuga a 400 rpm
+ *  E3  Función 8: carga desequilibrada, excede el kilaje (detiene)  la ropa supera el límite
+ *  E4  Desbalance al centrifugar, función extra (aviso)  no se pudo equilibrar: 400 rpm
  *
  * La tarea T2 (supervisor) vigila E1 y E2. E3 la activa el módulo de sensores
  * y E4 la máquina de estados después de 3 intentos de redistribuir la ropa.
@@ -15,10 +15,10 @@
   'use strict';
 
   L.CODIGOS_ERROR = {
-    E1: { titulo: 'Falta de agua', accion: 'Revise que la canilla esté abierta y la manguera sin dobleces. Después presione Inicio.', detiene: true },
-    E2: { titulo: 'Desagote tapado', accion: 'Revise la manguera y el filtro de desagote. Después presione Inicio.', detiene: true },
-    E3: { titulo: 'Sobrecarga', accion: 'Abra la tapa y retire ropa. Al cerrar, el lavado continúa solo.', detiene: true },
-    E4: { titulo: 'Desbalance', accion: 'No se pudo equilibrar la carga: el centrifugado se hace más lento.', detiene: false }
+    E1: { titulo: 'Falta de agua', corto: 'falta de agua', accion: 'Revise que la canilla esté abierta y la manguera sin dobleces. Después presione Inicio.', detiene: true },
+    E2: { titulo: 'Desagote tapado', corto: 'desagote tapado', accion: 'Revise la manguera y el filtro de desagote. Después presione Inicio.', detiene: true },
+    E3: { titulo: 'Función 8: carga desequilibrada (excede el kilaje)', corto: 'sobrecarga', accion: 'Abra la tapa y retire ropa. Al cerrar, el lavado continúa solo.', detiene: true },
+    E4: { titulo: 'Desbalance al centrifugar (función extra)', corto: 'desbalance', accion: 'No se pudo equilibrar la carga: el centrifugado se hace más lento.', detiene: false }
   };
 
   L.crearAlarmas = function (s) {

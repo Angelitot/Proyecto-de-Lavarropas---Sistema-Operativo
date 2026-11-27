@@ -25,7 +25,7 @@ Todos los números están en un solo archivo, `js/config.js`: si el profesor pid
 | Memoria | 3 favoritos (M1, M2, M3) y recuerda el último programa usado |
 | Autolimpieza | Solo con el tambor vacío, agua caliente + vapor, aviso cada 30 lavados |
 | Marca | LAVACRÁN, de Alacrán Group. Lavarropas blanco con tapa de vidrio |
-| Fallas extra | E1 falta de agua, E2 desagote tapado, E3 sobrecarga, E4 desbalance |
+| Fallas extra | E1 falta de agua, E2 desagote tapado, E3 «Función 8: carga desequilibrada (excede el kilaje)», E4 desbalance al centrifugar (función extra) |
 
 ## 2. Valores técnicos
 
@@ -127,8 +127,8 @@ Control cruzado, válido antes del primer desagote: `ropa ≈ peso − tara − 
 |---|---|---|---|
 | E1 | Falta de agua: las válvulas abren pero el nivel no sube en 90 s | Se detiene y suena la alarma | Abrir la canilla y presionar Inicio |
 | E2 | Desagote tapado: la bomba funciona pero el nivel no baja en 90 s | Se detiene y suena la alarma | Destapar la manguera o el filtro y presionar Inicio |
-| E3 | Sobrecarga: la ropa supera el límite del programa | Se detiene sin cargar agua (o pausa si ya lavaba) | Abrir la tapa, sacar ropa y cerrar |
-| E4 | Desbalance que no se pudo corregir | Sigue, pero centrifuga a 400 rpm | Al terminar, acomodar la ropa |
+| E3 | **Función 8: carga desequilibrada (excede el kilaje)**: la ropa supera el límite del programa | Se detiene sin cargar agua (o pausa si ya lavaba) | Abrir la tapa, sacar ropa y cerrar |
+| E4 | Desbalance al centrifugar (función extra) que no se pudo corregir | Sigue, pero centrifuga a 400 rpm | Al terminar, acomodar la ropa |
 
 ## 6. Casos de prueba automáticos
 

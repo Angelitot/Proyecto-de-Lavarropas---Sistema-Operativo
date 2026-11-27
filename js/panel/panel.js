@@ -147,7 +147,7 @@
       if (est === 'PROGRAMADO') {
         r.tiempo = u.hmm(s.diferido.restanteMs()); r.etiqueta = 'inicia en';
       } else if (activo) {
-        if (alarma && alarma.detiene) { r.tiempo = alarma.codigo; r.etiqueta = alarma.titulo.toLowerCase(); r.parpadea = true; }
+        if (alarma && alarma.detiene) { r.tiempo = alarma.codigo; r.etiqueta = alarma.corto || alarma.titulo.toLowerCase(); r.parpadea = true; }
         else { r.tiempo = u.hmm(ciclo.restanteMs()); r.etiqueta = ciclo.cancelando ? 'cancelando' : 'restante'; r.parpadea = ciclo.pausas.size > 0; }
       } else if (est === 'FIN') {
         r.tiempo = 'FIN'; r.etiqueta = 'terminado';

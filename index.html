@@ -161,18 +161,18 @@
 
       <details class="guia">
         <summary>Cómo probar cada función</summary>
-        <ol>
-          <li><b>Panel digital:</b> gira la perilla y usa Temp., Nivel y Centrif. La pantalla muestra el tiempo estimado.</li>
-          <li><b>Sensor de carga:</b> abre la tapa, carga ropa, ciérrala y presiona Inicio. En el pesaje aparecen los kg.</li>
-          <li><b>Nivel automático:</b> con Nivel en AUTO, el agua es 20 L + 5 L por kg. Mientras lava, repone lo que absorbe la ropa.</li>
-          <li><b>Vapor:</b> elige el programa Vapor. Abrir la tapa en esa fase corta el vapor al instante.</li>
-          <li><b>Lavado rápido:</b> hasta 3 kg en 30 minutos o menos.</li>
-          <li><b>Autolimpieza:</b> solo arranca con el tambor vacío. Con «Simular 30 lavados» aparece el aviso.</li>
-          <li><b>Inicio diferido:</b> presiona Diferido hasta la hora que quieras y después Inicio.</li>
-          <li><b>Sobrecarga:</b> usa «Cargar al azar» y presiona Inicio: si pasó los 10 kg (o el límite del programa), el pesaje lo detecta. También con el lavado en marcha: abre la tapa y agrega ropa.</li>
-          <li><b>Tapa:</b> ábrela en cualquier momento: pausa. Al cerrarla, sigue sola.</li>
-          <li><b>Corte de luz:</b> prueba 19:59 (continúa) y 20:00 (desagota y reinicia).</li>
-        </ol>
+        <ul class="lista-funciones">
+          <li><b>Función 1 · Panel digital:</b> gira la perilla y usa Temp., Nivel y Centrif. La pantalla muestra el tiempo estimado.</li>
+          <li><b>Función 2 · Sensor de carga:</b> abre la tapa, carga ropa, ciérrala y presiona Inicio. En el pesaje aparecen los kg.</li>
+          <li><b>Función 3 · Nivel automático:</b> con Nivel en AUTO, el agua es 20 L + 5 L por kg. Mientras lava, repone lo que absorbe la ropa.</li>
+          <li><b>Función 4 · Vapor:</b> elige el programa Vapor. Abrir la tapa en esa fase corta el vapor al instante.</li>
+          <li><b>Función 5 · Lavado rápido:</b> hasta 3 kg en 30 minutos o menos.</li>
+          <li><b>Función 6 · Autolimpieza:</b> solo arranca con el tambor vacío. Con «Simular 30 lavados» aparece el aviso.</li>
+          <li><b>Función 7 · Inicio diferido:</b> presiona Diferido hasta la hora que quieras y después Inicio.</li>
+          <li><b>Función 8 · Carga desequilibrada (excede el kilaje):</b> usa «Cargar al azar» y presiona Inicio: si pasó los 10 kg (o el límite del programa), el pesaje lo detecta. También con el lavado en marcha: abre la tapa y agrega ropa.</li>
+          <li><b>Función 9 · Tapa:</b> ábrela en cualquier momento: pausa. Al cerrarla, sigue sola.</li>
+          <li><b>Extra · Corte de luz:</b> prueba 19:59 (continúa) y 20:00 (desagota y reinicia).</li>
+        </ul>
       </details>
     </section>
 
@@ -209,6 +209,7 @@
 
   <!-- Núcleo y lógica (sin interfaz) -->
   <script src="js/config.js"></script>
+  <script src="js/funciones.js"></script>
   <script src="js/util.js"></script>
   <script src="js/nucleo/eeprom.js"></script>
   <script src="js/nucleo/kernel.js"></script>

@@ -191,8 +191,8 @@
         && actual.proposito !== 'balanceo' && !actual.balanceo) {
         ciclo.litrosObjetivo = litrosAuto;
       }
-      if (enMarcha && ciclo.nivelAutoActivo()) s.kernel.log('SENSOR', `Nivel automático recalculado: ${litrosAuto} L para ${u.kg(kg)} kg`);
-      else if (!enMarcha && ciclo.nivelAutoActivo()) s.kernel.log('SENSOR', `Nivel automático: ${litrosAuto} L para ${u.kg(kg)} kg`);
+      if (enMarcha && ciclo.nivelAutoActivo()) s.kernel.log('SENSOR', `Función 3 · Nivel automático recalculado: ${litrosAuto} L para ${u.kg(kg)} kg`);
+      else if (!enMarcha && ciclo.nivelAutoActivo()) s.kernel.log('SENSOR', `Función 3 · Nivel automático: ${litrosAuto} L para ${u.kg(kg)} kg`);
     }
 
     /** Los sensores confirman la carga después de cerrar la tapa. */
@@ -241,7 +241,7 @@
           p.t += dt;
           if (p.t < 20000) return false;                      // 20 s para que se asiente el peso
           const kg = Math.max(0, s.sensores.pesoNetoKg());
-          s.kernel.log('SENSOR', `Sensor de carga: ${u.kg(kg, 2)} kg de ropa`);
+          s.kernel.log('SENSOR', `Función 2 · Sensor de carga: ${u.kg(kg, 2)} kg de ropa`);
           const prog = ciclo.programa;
           if (kg < 0.1 && (prog.tipo === 'lavado' || prog.tipo === 'enjuague')) {
             s.control.avisar('No hay ropa en el tambor');

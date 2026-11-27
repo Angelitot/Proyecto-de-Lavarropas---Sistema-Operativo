@@ -119,7 +119,7 @@
       } else if (o.activa) {
         o.activa = false;
         s.alarmas.desactivar('E3');
-        s.kernel.log('SENSOR', `Carga dentro del límite: ${u.kg(estimadaKg)} kg${S.tapa.abierta ? '. Cierre la tapa para continuar' : ''}`);
+        s.kernel.log('SENSOR', `Función 8 · Carga dentro del límite: ${u.kg(estimadaKg)} kg${S.tapa.abierta ? '. Cierre la tapa para continuar' : ''}`);
         s.ciclo.reanudar('sobrecarga');
       }
       return !o.activa;
