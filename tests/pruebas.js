@@ -195,7 +195,7 @@
     const t0 = s.ciclo.paso.t;
     s.hw.abrirTapa();
     afirmar(s.ciclo.estadoVisible() === 'PAUSA', 'debía pausar');
-    afirmar(s.hw.valvulaFria + s.hw.valvulaCaliente === 0 && s.hw.motor.modo === 'apagado', 'válvulas y motor debían cortarse');
+    afirmar(!s.hw.valvula && s.hw.motor.modo === 'apagado', 'válvulas y motor debían cortarse');
     s.avanzar(2 * MIN);
     afirmar(s.ciclo.paso.t === t0 && Math.abs(s.hw.rpm) < 1, 'en pausa no avanza y el impulsor queda quieto');
     s.hw.cerrarTapa();
@@ -500,20 +500,12 @@
   // =====================================================================
   grupo('1 · Panel, temperatura y ciclo completo');
 
-  prueba('60 °C sin agua caliente conectada: calienta con la resistencia', () => {
-    const s = nuevo(); s.hw.aguaCalienteConectada = false;
+  prueba('60 °C: el agua entra fría y la resistencia la calienta', () => {
+    const s = nuevo();
     cargar(s, 4); iniciar(s, 'normal', { temp: 60 });
     afirmar(hastaPaso(s, 'CALENTAMIENTO', 10 * MIN) && s.sensores.tempC < 30, 'el agua debía entrar fría');
     afirmar(hastaPaso(s, 'LAVADO', 3 * 60 * MIN), 'no terminó de calentar');
     afirmar(s.sensores.tempC >= 59.5, `temperatura: ${s.sensores.tempC.toFixed(1)}`);
-  });
-
-  prueba('Con agua caliente conectada, 40 °C llega casi sin usar la resistencia', () => {
-    const s = nuevo(); cargar(s, 4); iniciar(s, 'normal', { temp: 40 });
-    afirmar(hastaPaso(s, 'CALENTAMIENTO', 10 * MIN), 'no llegó');
-    const t0 = s.kernel.relojMs;
-    hastaPaso(s, 'LAVADO', 60 * MIN);
-    afirmar((s.kernel.relojMs - t0) < 10 * MIN, `calentó durante ${((s.kernel.relojMs - t0) / MIN).toFixed(1)} min`);
   });
 
   prueba('Inicio/Pausa pausa y reanuda; mantenerlo cancela y desagota', () => {
@@ -558,17 +550,17 @@
   prueba('Mutex: la bomba no deja abrir las válvulas hasta que la libera (ESPERA, TOMA, LIBERA)', () => {
     const s = nuevo();
     s.hw.setBomba(true);
-    s.hw.setValvulas(1, 0);
-    afirmar(s.hw.bomba && s.hw.valvulaFria === 0, 'las válvulas no debían abrir con la bomba encendida');
+    s.hw.setValvula(true);
+    afirmar(s.hw.bomba && !s.hw.valvula, 'las válvulas no debían abrir con la bomba encendida');
     afirmar(contarLog(s, 'ESPERA: válvulas') === 1, 'debía registrar la espera una sola vez');
-    s.hw.setValvulas(1, 0);
+    s.hw.setValvula(true);
     afirmar(contarLog(s, 'ESPERA: válvulas') === 1, 'no debe repetir el aviso en cada tick');
     s.hw.setBomba(false);
-    s.hw.setValvulas(1, 0);
-    afirmar(s.hw.valvulaFria === 1 && s.tina.clase === 'entrada', 'al liberarse la tina, las válvulas debían abrir');
+    s.hw.setValvula(true);
+    afirmar(s.hw.valvula && s.tina.clase === 'entrada', 'al liberarse la tina, las válvulas debían abrir');
     s.hw.setMotor('girar', 800);
     afirmar(s.hw.motor.modo === 'apagado', 'el motor no debe centrifugar mientras entra agua');
-    s.hw.setValvulas(0, 0);
+    s.hw.setValvula(false);
     s.hw.setMotor('girar', 800); s.hw.setBomba(true);
     afirmar(s.hw.motor.modo === 'girar' && s.hw.bomba, 'bomba y centrifugado comparten la tina (misma clase)');
     afirmar(contarLog(s, 'TOMA:') >= 4 && contarLog(s, 'LIBERA:') >= 2, 'toma/libera deben quedar en el registro');
@@ -581,7 +573,7 @@
       iniciar(s, id, { temp: 0 });
       let juntos = 0;
       afirmar(hasta(s, () => s.ciclo.estado === 'FIN', 4 * 60 * MIN, () => {
-        if (s.hw.valvulaFria + s.hw.valvulaCaliente > 0 && (s.hw.bomba || s.hw.motor.modo === 'girar')) juntos++;
+        if (s.hw.valvula && (s.hw.bomba || s.hw.motor.modo === 'girar')) juntos++;
       }), `${id}: no terminó`);
       afirmar(juntos === 0 && s.tina.violaciones === 0, `${id}: coincidieron ${juntos} veces (violaciones: ${s.tina.violaciones})`);
       afirmar(s.tina.tomas > 10, `${id}: el mutex casi no se usó (${s.tina.tomas} tomas)`);
@@ -599,57 +591,19 @@
     afirmar(s.tina.violaciones === 0, 'hubo violaciones del mutex');
   });
   // =====================================================================
-  grupo('Planificador y línea de tiempo de la CPU');
+  grupo('Planificador (tareas e interrupciones)');
 
-  prueba('La traza de la CPU registra cada tarea según su período y las interrupciones', () => {
+  prueba('Cada tarea corre según su período: T1 cada 100 ms, T3 cada 200 ms, T2 y T4 cada 1 s', () => {
     const s = nuevo();
+    const antes = {};
+    s.kernel.tareas.forEach(t => { antes[t.id] = t.ejecuciones; });
     s.avanzar(3000);
-    const ult = s.kernel.ticks;
-    const cuenta = id => s.kernel.traza.filter(m => m.id === id && m.tick > ult - 30).length;
-    afirmar(cuenta('T1') === 30, `T1 (100 ms) corrió ${cuenta('T1')} veces en 3 s`);
-    afirmar(cuenta('T3') === 15, `T3 (200 ms) corrió ${cuenta('T3')} veces en 3 s`);
-    afirmar(cuenta('T2') === 3 && cuenta('T4') === 3, `T2: ${cuenta('T2')}, T4: ${cuenta('T4')} (cada 1 s)`);
-    afirmar(cuenta('IRQ0') === 30, 'el temporizador interrumpe en cada tick');
+    const veces = id => s.kernel.tareas.find(t => t.id === id).ejecuciones - antes[id];
+    afirmar(veces('T1') === 30, `T1 corrió ${veces('T1')} veces en 3 s`);
+    afirmar(veces('T3') === 15, `T3 corrió ${veces('T3')} veces en 3 s`);
+    afirmar(veces('T2') === 3 && veces('T4') === 3, `T2: ${veces('T2')}, T4: ${veces('T4')}`);
+    const n = s.kernel.irqs.IRQ1.cuenta;
     s.hw.abrirTapa();
-    afirmar(s.kernel.traza.some(m => m.id === 'IRQ1' && m.tipo === 'irq'), 'abrir la tapa debía quedar anotado como IRQ1');
-    afirmar(s.kernel.traza.length <= 60 * 8, 'la traza no debe crecer sin límite');
-  });
-  // =====================================================================
-  grupo('Modo presentación (cada botón prepara su situación)');
-
-  prueba('Todos los botones del modo presentación dejan la situación esperada', () => {
-    const s = nuevo();
-    const E = L.crearEscenarios(s);
-    const ids = E.lista.map(e => e.id);
-    afirmar(ids.length >= 20, `faltan botones: ${ids.length}`);
-    const chequeo = {
-      f1: () => s.control.sel.programaId === 'sinteticos',
-      f2: () => s.ciclo.ropaKg > 4.4 && s.ciclo.ropaKg < 4.6,
-      f3: () => s.ciclo.litrosObjetivo === 50,
-      f4: () => s.ciclo.paso.tipo === 'VAPOR',
-      f5: () => s.ciclo.programa.id === 'rapido' && s.ciclo.paso.tipo === 'LAVADO',
-      f6: () => s.ciclo.programa.id === 'autolimpieza' && s.ciclo.paso.tipo === 'LAVADO',
-      f7: () => s.ciclo.estado === 'PROGRAMADO',
-      f8: () => !!s.alarmas.activas.E3,
-      f9: () => s.ciclo.pausas.has('tapa') && s.hw.tapaAbierta,
-      memoria: () => s.control.sel.programaId === 'rapido' && s.control.sel.rpm === 400,
-      temperatura: () => s.ciclo.sel.temp === 60 && s.ciclo.paso.tipo === 'CALENTAMIENTO',
-      rpm: () => s.ciclo.sel.rpm !== 800,
-      agregar: () => s.sensores.balanza().ropaKg > 5.3,
-      luz1959: () => !!s.energia.corte,
-      luz2000: () => !!s.energia.corte,
-      azar: () => s.hw.ropaKg() > 0,
-      desbalance: () => !!s.alarmas.activas.E4,
-      mutex: () => s.tina.esperas > 0 && s.hw.valvulaFria === 0 && s.tina.violaciones === 0,
-      e1: () => !!s.alarmas.activas.E1,
-      e2: () => !!s.alarmas.activas.E2
-    };
-    ids.forEach(id => {
-      const r = E.ejecutar(id);
-      afirmar(r && r.lineas.length >= 2 && r.lineas.length <= 3, `${id}: debía explicar en 2 o 3 líneas`);
-      if (chequeo[id]) afirmar(chequeo[id](), `${id}: no quedó en la situación esperada`);
-    });
-    E.limpiar();
-    afirmar(s.ciclo.estado === 'REPOSO' && s.hw.ropaKg() === 0 && !s.energia.corte, 'la máquina debía quedar limpia');
+    afirmar(s.kernel.irqs.IRQ1.cuenta === n + 1, 'abrir la tapa debía generar la IRQ1');
   });
 })(globalThis.LAVACRAN = globalThis.LAVACRAN || {});

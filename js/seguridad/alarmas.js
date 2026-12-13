@@ -71,7 +71,7 @@
       if (!ciclo.activo() || ciclo.pausas.size > 0) { sup.llenadoMs = 0; sup.desagoteMs = 0; return 'espera'; }
       const nivel = s.sensores.nivelL;
 
-      if (hw.valvulaFria + hw.valvulaCaliente > 0) {
+      if (hw.valvula) {
         if (sup.llenadoMs === 0) sup.nivelIniLlenado = nivel;
         sup.llenadoMs += dt;
         if (sup.llenadoMs >= c.timeoutLlenadoMs) {

@@ -34,7 +34,6 @@
       programa: null,
       ropaKg: 0,
       litrosObjetivo: 0,
-      mezcla: 0,
       desagotesHechos: 0,
       litrosAlInicio: 0,
       aguaAlInicio: 0,
@@ -60,18 +59,13 @@
     /** Todo apagado (estado seguro). */
     function seguro() {
       const hw = s.hw;
-      hw.setValvulas(0, 0);
+      hw.setValvula(false);
       hw.setBomba(false);
       hw.setResistencia(false);
       hw.setVapor(false);
       hw.setMotor('apagado');
     }
     ciclo.estadoSeguro = seguro;
-
-    function mezclaPara(temp) {
-      if (!temp || !s.hw.aguaCalienteConectada) return 0;
-      return u.limitar((temp - c.tempAguaFriaC) / (c.tempAguaCalienteC - c.tempAguaFriaC), 0, 1);
-    }
 
     function textoSeleccion(sel) {
       const t = sel.temp ? sel.temp + ' °C' : 'agua fría';
@@ -254,14 +248,14 @@
       if (!p.reponiendo && nivel < obj - c.margenReposicionL) { p.reponiendo = true; p.repDesde = nivel; }
       if (p.reponiendo) {
         if (nivel >= obj) {
-          hw.setValvulas(0, 0);
+          hw.setValvula(false);
           p.reponiendo = false;
           s.kernel.log('SENSOR', `Ajuste automático de nivel: +${u.kg(nivel - p.repDesde)} L (la ropa absorbió agua)`);
         } else {
-          hw.setValvulas(1 - ciclo.mezcla, ciclo.mezcla);
+          hw.setValvula(true);
         }
       } else {
-        hw.setValvulas(0, 0);
+        hw.setValvula(false);
       }
     }
 
@@ -300,14 +294,13 @@
         entrar(p) {
           if (p.litros == null) p.litros = s.sensores.nivelAuto(ciclo.ropaKg);
           ciclo.litrosObjetivo = p.litros;
-          ciclo.mezcla = mezclaPara(p.proposito === 'lavado' ? p.temp : 0);
         },
         tick(p, dt) {
           const hw = s.hw;
           hw.setBomba(false); hw.setResistencia(false); hw.setVapor(false); hw.setMotor('apagado');
-          if (Math.abs(s.sensores.rpm) > 5) { hw.setValvulas(0, 0); return false; }   // espera tambor quieto
-          if (s.sensores.nivelL >= p.litros) { hw.setValvulas(0, 0); return true; }
-          hw.setValvulas(1 - ciclo.mezcla, ciclo.mezcla);
+          if (Math.abs(s.sensores.rpm) > 5) { hw.setValvula(false); return false; }   // espera tambor quieto
+          if (s.sensores.nivelL >= p.litros) { hw.setValvula(false); return true; }
+          hw.setValvula(true);
           p.t += dt;
           return false;
         }
@@ -318,11 +311,11 @@
           const falta = Math.max(0, p.temp - s.sensores.tempC);
           const masa = s.sensores.nivelL + ciclo.ropaKg * (c.absorcionLporKg + 0.35) + 4;
           const min = Math.round(masa * 4186 * falta / c.potenciaResistenciaW / 60);
-          if (min >= 15) s.kernel.log('SENSOR', `Calentar de ${u.kg(s.sensores.tempC, 0)} a ${p.temp} °C con la resistencia tarda unos ${min} min${s.hw.aguaCalienteConectada ? '' : ' (no hay agua caliente conectada)'}`);
+          if (min >= 15) s.kernel.log('SENSOR', `Calentar de ${u.kg(s.sensores.tempC, 0)} a ${p.temp} °C con la resistencia tarda unos ${min} min`);
         },
         tick(p, dt) {
           const hw = s.hw;
-          hw.setValvulas(0, 0); hw.setBomba(false); hw.setVapor(false);
+          hw.setValvula(false); hw.setBomba(false); hw.setVapor(false);
           hw.setMotor('agitar', 0, 'suave');
           if (s.sensores.tempC >= p.temp - 0.3) { hw.setResistencia(false); return true; }
           hw.setResistencia(true);
@@ -345,7 +338,7 @@
           mantenerNivel(p);
           p.t += dt;
           if (p.t >= p.min * MIN) {
-            hw.setValvulas(0, 0);
+            hw.setValvula(false);
             hw.setResistencia(false);
             if (p.balanceo) s.hw.efectoRedistribucion();     // efecto físico de agitar con agua
             return true;
@@ -357,7 +350,7 @@
       VAPOR: {
         tick(p, dt) {
           const hw = s.hw;
-          hw.setValvulas(0, 0); hw.setResistencia(false); hw.setBomba(false);
+          hw.setValvula(false); hw.setResistencia(false); hw.setBomba(false);
           hw.setMotor('volteo', 30);
           hw.setVapor(s.sensores.tempC < c.tempMaxVaporC);
           p.t += dt;
@@ -369,7 +362,7 @@
       DESAGOTE: {
         tick(p, dt) {
           const hw = s.hw;
-          hw.setValvulas(0, 0); hw.setResistencia(false); hw.setVapor(false); hw.setMotor('apagado');
+          hw.setValvula(false); hw.setResistencia(false); hw.setVapor(false); hw.setMotor('apagado');
           hw.setBomba(true);
           if (s.sensores.nivelL < 0.5) {
             p.vacioMs = (p.vacioMs || 0) + dt;
@@ -391,7 +384,7 @@
         entrar(p) { p.fase = 'rampa'; },
         tick(p, dt) {
           const hw = s.hw;
-          hw.setValvulas(0, 0); hw.setResistencia(false); hw.setVapor(false);
+          hw.setValvula(false); hw.setResistencia(false); hw.setVapor(false);
           hw.setBomba(true);
           let rpm = p.final ? ciclo.sel.rpm : Math.min(p.rpm, ciclo.sel.rpm);
           if (ciclo.rpmMaxForzado != null) rpm = Math.min(rpm, ciclo.rpmMaxForzado);
@@ -517,7 +510,6 @@
         programaId: ciclo.programa ? ciclo.programa.id : null,
         ropaKg: ciclo.ropaKg,
         litrosObjetivo: ciclo.litrosObjetivo,
-        mezcla: ciclo.mezcla,
         desagotesHechos: ciclo.desagotesHechos,
         litrosAlInicio: ciclo.litrosAlInicio,
         aguaAlInicio: ciclo.aguaAlInicio,
@@ -536,7 +528,7 @@
       ciclo.plan = cp.plan;
       ciclo.indice = cp.indice;
       ciclo.pausas = new Set(cp.pausas.filter(m => m === 'usuario' || m === 'sobrecarga'));
-      ['ropaKg', 'litrosObjetivo', 'mezcla', 'desagotesHechos', 'litrosAlInicio', 'aguaAlInicio',
+      ['ropaKg', 'litrosObjetivo', 'desagotesHechos', 'litrosAlInicio', 'aguaAlInicio',
         'intentosBalanceo', 'rpmMaxForzado', 'cancelando'].forEach(k => { ciclo[k] = cp[k]; });
       ciclo.inicioMs = s.kernel.relojMs - (cp.transcurridoMs || 0);
       const p = ciclo.plan[ciclo.indice];
@@ -582,7 +574,6 @@
       let temp = enCurso ? s.sensores.tempC : c.tempAguaFriaC;
       let rpm = enCurso ? Math.abs(s.sensores.rpm) : 0;
       const litrosAuto = s.sensores.nivelAuto(kg);
-      const caliente = s.hw.aguaCalienteConectada;
       for (let i = desde; i < plan.length; i++) {
         const p = plan[i];
         const actual = enCurso && i === desde;
@@ -599,8 +590,7 @@
             const litros = p.litros != null ? p.litros : litrosAuto;
             const falta = Math.max(0, litros - nivel);
             total += falta / c.caudalEntradaLmin * MIN;
-            const tEntrada = p.proposito === 'lavado' && p.temp > 0 && caliente ? Math.min(p.temp, c.tempAguaCalienteC) : c.tempAguaFriaC;
-            if (litros > 0) temp = (temp * Math.min(nivel, litros) + tEntrada * falta) / litros;
+            if (litros > 0) temp = (temp * Math.min(nivel, litros) + c.tempAguaFriaC * falta) / litros;
             nivel = litros;
             break;
           }

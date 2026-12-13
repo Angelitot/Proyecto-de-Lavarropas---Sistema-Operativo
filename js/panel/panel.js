@@ -14,13 +14,12 @@
     tapa: '<svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V12M19 20v-8M5 12l13-7"/></svg>',
     vapor: '<svg viewBox="0 0 24 24"><path d="M7 20c-2-3 2-5 0-8s2-5 0-8M12 20c-2-3 2-5 0-8s2-5 0-8M17 20c-2-3 2-5 0-8s2-5 0-8"/></svg>',
     diferido: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>',
-    silencio: '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9l5 6M21 9l-5 6"/></svg>',
     limpieza: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M18 2v3M16.5 3.5h3"/></svg>'
   };
   const ORDEN_FASES = ['lavado', 'vapor', 'enjuague', 'centrifugado'];
   const TEXTO_NIVEL = { auto: 'AUTO', bajo: '25 L', medio: '40 L', alto: '55 L', extra: '70 L' };
 
-  L.crearPanel = function (s, sonidos) {
+  L.crearPanel = function (s) {
     const $ = id => document.getElementById(id);
     const u = L.util;
     const P = { aviso: null, avisoHasta: 0, resaltes: {}, ultima: null, cache: {} };
@@ -62,8 +61,6 @@
 
     // ---------------- Teclas ----------------
     function tecla(nombre, extra) {
-      sonidos.desbloquear();
-      if (s.kernel.enEjecucion && (s.control.encendido || nombre === 'ENCENDIDO')) sonidos.tecla();
       s.control.presionar(nombre, extra);
       const campo = { TEMPERATURA: 'lcd-temp', NIVEL: 'lcd-nivel', CENTRIFUGADO: 'lcd-rpm' }[nombre];
       if (campo) P.resaltes[campo] = performance.now() + 900;
@@ -98,13 +95,11 @@
     document.querySelectorAll('[data-memoria]').forEach(b => {
       const n = Number(b.dataset.memoria);
       b.title = 'Tocar para cargar. Mantener 1,5 s (o Shift + clic) para guardar.';
-      conMantener(b, 1500, () => tecla('MEMORIA', { n }), () => { tecla('MEMORIA', { n, guardar: true }); sonidos.guardado(); });
+      conMantener(b, 1500, () => tecla('MEMORIA', { n }), () => tecla('MEMORIA', { n, guardar: true }));
     });
 
     conMantener($('tecla-inicio'), 2000, () => tecla('INICIO'), () => tecla('CANCELAR'));
     $('tecla-inicio').title = 'Tocar para iniciar o pausar. Mantener 2 s (o Shift + clic) para cancelar.';
-
-    $('tecla-sonido').addEventListener('click', () => { sonidos.desbloquear(); sonidos.alternar(); });
 
     s.kernel.on('aviso', a => { P.aviso = a.texto; P.avisoHasta = performance.now() + 2800; });
 
@@ -202,7 +197,6 @@
       if (s.hw.vapor || (paso && paso.tipo === 'VAPOR')) r.iconos.push('vapor');
       if (est === 'PROGRAMADO' || ctrl.sel.diferidoMin > 0) r.iconos.push('diferido');
       if (ctrl.memoriaActiva) r.iconos.push('M' + ctrl.memoriaActiva);
-      if (sonidos.silencio) r.iconos.push('silencio');
       if (s.memoria.necesitaAutolimpieza()) r.iconos.push('limpieza');
       return r;
     };
@@ -255,7 +249,6 @@
       const ctrl = s.control;
       $('tecla-diferido').classList.toggle('activa', !r.apagada && (s.ciclo.estado === 'PROGRAMADO' || ctrl.sel.diferidoMin > 0));
       document.querySelectorAll('[data-memoria]').forEach(b => b.classList.toggle('activa', !r.apagada && ctrl.memoriaActiva === Number(b.dataset.memoria)));
-      $('tecla-sonido').classList.toggle('activa', !sonidos.silencio);
       ['TEMPERATURA', 'NIVEL', 'CENTRIFUGADO'].forEach(t => {
         const id = { TEMPERATURA: 'lcd-temp', NIVEL: 'lcd-nivel', CENTRIFUGADO: 'lcd-rpm' }[t];
         document.querySelector(`[data-tecla="${t}"]`).classList.toggle('activa', (P.resaltes[id] || 0) > ahora);

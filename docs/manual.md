@@ -1,6 +1,6 @@
 # Manual de usuario de LAVACRÁN
 
-Guía corta para usar el lavarropas simulado. Si es tu primera vez, activa el **Modo simple** (botón arriba a la derecha): muestra solo la máquina y la ropa, y una franja amarilla te dice cuál es el próximo paso y resalta el botón que hay que tocar.
+Guía corta para usar el lavarropas simulado.
 
 ## Lavar en 4 pasos
 1. **Abre la tapa** (botón «Abrir la tapa»).
@@ -36,5 +36,5 @@ Normal / Algodón (hasta 10 kg), Sintéticos (5 kg), Delicado (3 kg), Pesado / T
 | E3 (función 8) | La carga excede el kilaje | Abrir la tapa, sacar el exceso y cerrar |
 | E4 | Ropa desbalanceada que no se pudo equilibrar | Nada: centrifuga más lento. Al terminar, acomoda la ropa |
 
-## Modo técnico
-Muestra además la **Mesa de pruebas** (carga de ropa, corte de luz, fallas, memoria), el **Modo presentación** con un botón por función y el **Sistema operativo** con el ciclo, los sensores, el planificador y la memoria. Está explicado en [`presentacion.md`](presentacion.md).
+## Mesa de pruebas y sistema operativo
+La **Mesa de pruebas** simula el mundo real (carga de ropa, corte de luz, fallas, memoria) y el **Sistema operativo** muestra el ciclo, los sensores, la memoria (RAM y EEPROM) y el registro de lo que decide el SO.

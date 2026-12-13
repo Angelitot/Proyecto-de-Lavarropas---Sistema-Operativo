@@ -13,7 +13,7 @@
  * enciende y el SO vuelve a pedirla en el próximo tick. Todo queda en el registro
  * como TOMA / LIBERA / ESPERA.
  *
- * Los drivers de los actuadores (hw.setValvulas, hw.setBomba, hw.setMotor) piden el
+ * Los drivers de los actuadores (hw.setValvula, hw.setBomba, hw.setMotor) piden el
  * mutex ANTES de energizar: ningún programa puede saltearlo.
  *
  * Responsable: Pareja 3 (núcleo).

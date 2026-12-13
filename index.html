@@ -25,7 +25,6 @@
         <button type="button" data-vel="10" aria-pressed="false">x10</button>
         <button type="button" data-vel="60" aria-pressed="true">x60</button>
       </div>
-      <button type="button" class="boton-borde" id="btn-modo" aria-pressed="false" title="Modo simple: solo la máquina y la ropa. Modo técnico: también la mesa de pruebas y el sistema operativo.">Modo simple</button>
       <button type="button" class="boton-borde" id="btn-adelantar" title="Simula rápido hasta que termine el paso actual">Adelantar fase</button>
     </div>
   </header>
@@ -33,7 +32,6 @@
   <main class="escenario">
     <!-- ===================== LAVARROPAS ===================== -->
     <section class="col-maquina" aria-label="Lavarropas LAVACRÁN">
-      <p class="proximo" id="proximo" role="status" aria-live="polite"></p>
       <div class="consola-maquina" id="panel" aria-label="Panel de control">
         <div class="panel-fila">
           <div class="perilla-zona" id="perilla-zona">
@@ -76,7 +74,6 @@
           <button type="button" class="tecla tecla-m" data-memoria="1" ><i class="led"></i>M1</button>
           <button type="button" class="tecla tecla-m" data-memoria="2" ><i class="led"></i>M2</button>
           <button type="button" class="tecla tecla-m" data-memoria="3" ><i class="led"></i>M3</button>
-          <button type="button" class="tecla" id="tecla-sonido"><i class="led"></i>Sonido</button>
           <button type="button" class="tecla-inicio" id="tecla-inicio">
             <span class="tecla-inicio-txt">Inicio / Pausa</span>
             <small>mantener 2 s para cancelar</small>
@@ -114,18 +111,6 @@
       <h2 id="t-pruebas">Mesa de pruebas</h2>
       <p class="intro">Acá se simula el mundo real: la ropa, la tapa, la luz y las fallas. El lavarropas no sabe nada de esto: se entera solo por sus sensores.</p>
 
-      <details class="presentacion tecnico" id="presentacion">
-        <summary>Modo presentación</summary>
-        <p class="nota">Cada botón deja la máquina limpia, prepara la situación sola y explica qué decidió el sistema operativo y por qué.</p>
-        <div id="pres-botones">
-          <p class="pres-etq">Funciones del profesor</p>
-          <div class="pres-grilla" id="pres-fn"></div>
-          <p class="pres-etq">Funciones extra y fallas</p>
-          <div class="pres-grilla" id="pres-extra"></div>
-          <button type="button" class="boton-mini" id="pres-limpiar">Dejar la máquina limpia</button>
-        </div>
-        <div class="pres-resultado" id="pres-resultado" hidden aria-live="polite"></div>
-      </details>
 
       <div class="bloque">
         <h3>Ropa</h3>
@@ -144,7 +129,7 @@
         <p class="nota">«Cargar al azar» carga entre 0,5 y 15 kg, así que a veces pasa el límite de 10 kg. En el tambor no entran más de 15 kg.</p>
       </div>
 
-      <div class="bloque tecnico">
+      <div class="bloque">
         <h3>Corte de luz</h3>
         <p class="bloque-estado" id="luz-estado">Hay luz.</p>
         <div class="segmentos segmentos-claros" id="duraciones" role="group" aria-label="Duración del corte">
@@ -159,9 +144,8 @@
         </div>
       </div>
 
-      <div class="bloque tecnico">
+      <div class="bloque">
         <h3>Instalación y fallas</h3>
-        <label class="interruptor"><input type="checkbox" id="chk-caliente" checked><span>Agua caliente conectada</span></label>
         <label class="interruptor"><input type="checkbox" id="chk-canilla"><span>Canilla cerrada (falta de agua, E1)</span></label>
         <label class="interruptor"><input type="checkbox" id="chk-desagote"><span>Desagote tapado (E2)</span></label>
         <div class="fila-botones">
@@ -171,7 +155,7 @@
         <p class="nota">El desbalance se nota recién al centrifugar.</p>
       </div>
 
-      <div class="bloque tecnico">
+      <div class="bloque">
         <h3>Memoria</h3>
         <p class="bloque-estado" id="lavados-estado">0 lavados desde la última autolimpieza.</p>
         <div class="fila-botones">
@@ -180,7 +164,7 @@
         </div>
       </div>
 
-      <details class="guia tecnico">
+      <details class="guia">
         <summary>Cómo probar cada función</summary>
         <ul class="lista-funciones">
           <li><b>Función 1 · Panel digital:</b> gira la perilla y usa Temp., Nivel y Centrif. La pantalla muestra el tiempo estimado.</li>
@@ -198,7 +182,7 @@
     </section>
 
     <!-- ===================== SISTEMA OPERATIVO ===================== -->
-    <section class="col-so tecnico" aria-labelledby="t-so">
+    <section class="col-so" aria-labelledby="t-so">
       <div class="so-cabecera">
         <h2 id="t-so">Sistema operativo</h2>
         <span class="so-estado" id="so-estado">REPOSO</span>
@@ -211,12 +195,10 @@
       <div class="so-pestanas" role="tablist" aria-label="Vistas del sistema operativo">
         <button type="button" role="tab" aria-selected="true" aria-controls="so-ciclo" id="tab-ciclo">Ciclo</button>
         <button type="button" role="tab" aria-selected="false" aria-controls="so-sensores" id="tab-sensores">Sensores</button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="so-planificador" id="tab-planificador">Planificador</button>
         <button type="button" role="tab" aria-selected="false" aria-controls="so-memoria" id="tab-memoria">Memoria</button>
       </div>
       <div class="so-vista" id="so-ciclo" role="tabpanel" aria-labelledby="tab-ciclo"></div>
       <div class="so-vista" id="so-sensores" role="tabpanel" aria-labelledby="tab-sensores" hidden></div>
-      <div class="so-vista" id="so-planificador" role="tabpanel" aria-labelledby="tab-planificador" hidden></div>
       <div class="so-vista" id="so-memoria" role="tabpanel" aria-labelledby="tab-memoria" hidden></div>
       <div class="so-registro-cab">
         <h3>Registro del sistema</h3>
@@ -249,12 +231,10 @@
   <script src="js/nucleo/ciclo.js"></script>
   <script src="js/nucleo/sistema.js"></script>
   <!-- Interfaz -->
-  <script src="js/animacion/sonidos.js"></script>
   <script src="js/animacion/lavarropas.js"></script>
   <script src="js/panel/panel.js"></script>
   <script src="js/nucleo/consola.js"></script>
   <script src="js/animacion/demo.js"></script>
-  <script src="js/animacion/presentacion.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

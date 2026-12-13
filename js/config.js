@@ -27,7 +27,6 @@
     caudalEntradaLmin: 15,
     caudalDesagoteLmin: 25,
     tempAguaFriaC: 22,
-    tempAguaCalienteC: 55,       // agua caliente de red (si está conectada)
     tempAmbienteC: 24,
     potenciaResistenciaW: 2400,    // resistencia de lavarropas común (enchufe de 10 A)
     potenciaVaporW: 2000,

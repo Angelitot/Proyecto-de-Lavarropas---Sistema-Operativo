@@ -107,13 +107,8 @@
     <rect x="536" y="92" width="64" height="44" rx="6" fill="#DDE3E6" stroke="#B9C3C8"/>
     <path id="manguera-fria" d="M494,246 C540,246 556,200 556,136" fill="none" stroke="#3E79B8" stroke-width="7" stroke-linecap="round"/>
     <path id="flujo-fria" d="M494,246 C540,246 556,200 556,136" fill="none" stroke="#A8D8FF" stroke-width="3" stroke-dasharray="6 9" stroke-linecap="round" opacity="0"/>
-    <path id="manguera-caliente" d="M498,238 C556,238 584,196 584,136" fill="none" stroke="#C4473F" stroke-width="7" stroke-linecap="round"/>
-    <path id="flujo-caliente" d="M498,238 C556,238 584,196 584,136" fill="none" stroke="#FFC2B3" stroke-width="3" stroke-dasharray="6 9" stroke-linecap="round" opacity="0"/>
     <g id="canilla-fria" transform="translate(556,122)">
       <circle r="9" fill="#9AA6AC"/><rect id="manija-fria" x="-10" y="-17" width="20" height="6" rx="3" fill="#2F6FB5"/>
-    </g>
-    <g id="canilla-caliente" transform="translate(584,122)">
-      <circle r="9" fill="#9AA6AC"/><rect id="manija-caliente" x="-10" y="-17" width="20" height="6" rx="3" fill="#C23B33"/>
     </g>
     <g id="aviso-canilla" opacity="0"><circle cx="570" cy="80" r="10" fill="#B81C0E"/><path d="M565,75 L575,85 M575,75 L565,85" stroke="#fff" stroke-width="2.5"/></g>
     <path d="M470,708 C530,708 548,712 560,728 S580,752 578,770" fill="none" stroke="#56636A" stroke-width="10" stroke-linecap="round"/>
@@ -236,9 +231,8 @@
       ropaBajo: $('ropa-bajo'), ropaSobre: $('ropa-sobre'), caida: $('caida'), vapor: $('vapor'), chorro: $('chorro'),
       aletas: $('aletas'), resistencia: $('resistencia'), resistenciaBrillo: $('resistencia-brillo'),
       polea: $('polea'), bomba: $('bomba'),
-      flujoFria: $('flujo-fria'), flujoCaliente: $('flujo-caliente'), flujoDesagote: $('flujo-desagote'),
-      mangueraCaliente: $('manguera-caliente'), manijaFria: $('manija-fria'), manijaCaliente: $('manija-caliente'),
-      canillaCaliente: $('canilla-caliente'), avisoCanilla: $('aviso-canilla'), avisoDesagote: $('aviso-desagote'),
+      flujoFria: $('flujo-fria'), flujoDesagote: $('flujo-desagote'), manijaFria: $('manija-fria'),
+      avisoCanilla: $('aviso-canilla'), avisoDesagote: $('aviso-desagote'),
       tapa: $('tapa'), tapaMarco: $('tapa-marco'), tapaBorde: $('tapa-borde'), tapaBrillo: $('tapa-brillo'), tapaManija: $('tapa-manija'),
       miniPerilla: $('mini-perilla'), miniTiempo: $('mini-tiempo'), miniLedMarcha: $('mini-led-marcha'), miniLedAlarma: $('mini-led-alarma'),
       et: {
@@ -515,8 +509,7 @@
       // Chorro de entrada
       const entra = hw.flujoEntradaLmin > 0.5;
       if (entra) {
-        const mezcla = hw.valvulaCaliente / Math.max(0.001, hw.valvulaFria + hw.valvulaCaliente);
-        q.chorro.setAttribute('stroke', colorMezcla('#8CCBFF', '#FFA07F', hw.aguaCalienteConectada ? mezcla : 0));
+        q.chorro.setAttribute('stroke', '#8CCBFF');
         const fin = hayAgua ? ys : PISO_Y - 10;
         q.chorro.setAttribute('d', `M338,262 C344,${(262 + fin) / 2} 332,${fin - 20} 336,${fin}`);
         q.chorro.setAttribute('opacity', 0.9);
@@ -543,21 +536,14 @@
 
       // Mangueras y canillas
       V.flujoOffset -= 60 * dt;
-      const fria = hw.valvulaFria > 0 && hw.canillaAbierta && hw.energia;
-      const caliente = hw.valvulaCaliente > 0 && hw.canillaAbierta && hw.aguaCalienteConectada && hw.energia;
+      const fria = hw.valvula && hw.canillaAbierta && hw.energia;
       q.flujoFria.setAttribute('opacity', fria ? 1 : 0);
-      q.flujoCaliente.setAttribute('opacity', caliente ? 1 : 0);
       q.flujoFria.setAttribute('stroke-dashoffset', V.flujoOffset.toFixed(1));
-      q.flujoCaliente.setAttribute('stroke-dashoffset', V.flujoOffset.toFixed(1));
       const sale = hw.flujoSalidaLmin > 0.5;
       q.flujoDesagote.setAttribute('opacity', sale ? 1 : 0);
       q.flujoDesagote.setAttribute('stroke-dashoffset', V.flujoOffset.toFixed(1));
       q.manijaFria.setAttribute('transform', hw.canillaAbierta ? '' : 'rotate(90 0 -14)');
-      q.manijaCaliente.setAttribute('transform', hw.canillaAbierta ? '' : 'rotate(90 0 -14)');
       q.avisoCanilla.setAttribute('opacity', hw.canillaAbierta ? 0 : 1);
-      q.mangueraCaliente.setAttribute('stroke-dasharray', hw.aguaCalienteConectada ? '' : '4 6');
-      q.mangueraCaliente.setAttribute('opacity', hw.aguaCalienteConectada ? 1 : 0.45);
-      q.canillaCaliente.setAttribute('opacity', hw.aguaCalienteConectada ? 1 : 0.4);
       q.avisoDesagote.setAttribute('opacity', hw.desagoteTapado ? 1 : 0);
 
       // Ropa
@@ -592,7 +578,7 @@
         q.et.motor.textContent = `Motor: ${Math.round(Math.abs(hw.rpm))} rpm`;
         q.et.bomba.textContent = hw.bomba ? 'Bomba: encendida' : 'Bomba';
         q.et.resistencia.textContent = hw.resistencia ? 'Resistencia: calentando' : 'Resistencia';
-        q.et.valvulas.textContent = (hw.valvulaFria + hw.valvulaCaliente) > 0 ? 'Válvulas: abiertas' : 'Válvulas';
+        q.et.valvulas.textContent = hw.valvula ? 'Válvula: abierta' : 'Válvula';
       }
     };
 

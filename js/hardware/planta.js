@@ -26,14 +26,12 @@
       rpm: 0,                      // + horario, - antihorario
       motor: { modo: 'apagado', rpmObjetivo: 0, intensidad: 'normal' },
       agitT: 0,
-      valvulaFria: 0,
-      valvulaCaliente: 0,
+      valvula: false,              // válvula de entrada de agua (fría)
       bomba: false,
       resistencia: false,
       vapor: false,
       // condiciones del mundo (panel de pruebas)
       canillaAbierta: true,
-      aguaCalienteConectada: true,
       desagoteTapado: false,
       desbalance: { severidad: 0, corregible: true },
       // medidores
@@ -41,7 +39,6 @@
       desagotadoL: 0,
       flujoEntradaLmin: 0,
       flujoSalidaLmin: 0,
-      tempEntradaC: c.tempAguaFriaC,
       vibracion: 0,
       semilla: 20261030,
       sigId: 1
@@ -66,17 +63,14 @@
 
       actualizarMotor(dt);
       // Verificación independiente del mutex: si alguna vez pasara, se cuenta como violación
-      if (s.tina && (hw.valvulaFria + hw.valvulaCaliente > 0) && (hw.bomba || hw.motor.modo === 'girar')) s.tina.violaciones++;
+      if (s.tina && hw.valvula && (hw.bomba || hw.motor.modo === 'girar')) s.tina.violaciones++;
 
       // Entrada de agua
       let entra = 0;
-      const fria = hw.valvulaFria;
-      const caliente = hw.aguaCalienteConectada ? hw.valvulaCaliente : 0;
-      if (hw.canillaAbierta && fria + caliente > 0) {
-        entra = c.caudalEntradaLmin / 60 * dt * Math.min(1, fria + caliente);
-        hw.tempEntradaC = (fria * c.tempAguaFriaC + caliente * c.tempAguaCalienteC) / (fria + caliente);
+      if (hw.canillaAbierta && hw.valvula) {
+        entra = c.caudalEntradaLmin / 60 * dt;
         const M = masaTermica();
-        hw.tempC = (hw.tempC * M + hw.tempEntradaC * entra) / (M + entra);
+        hw.tempC = (hw.tempC * M + c.tempAguaFriaC * entra) / (M + entra);
         hw.aguaLibreL += entra;
         hw.caudalimetroL += entra;
       }
@@ -112,7 +106,7 @@
 
     function apagarActuadores() {
       if (s.tina) s.tina.liberarTodo();
-      hw.valvulaFria = 0; hw.valvulaCaliente = 0;
+      hw.valvula = false;
       hw.bomba = false; hw.resistencia = false; hw.vapor = false;
       hw.motor.modo = 'apagado'; hw.motor.rpmObjetivo = 0;
     }
@@ -181,12 +175,12 @@
     // Actuadores (órdenes del SO). Sin energía no responden.
     // ------------------------------------------------------------------
     // Los drivers piden la tina (mutex del núcleo) ANTES de energizar el actuador.
-    hw.setValvulas = function (fria, caliente) {
+    hw.setValvula = function (abrir) {
       if (!hw.energia) return;
-      if (fria + caliente > 0) {
-        if (!s.tina.tomar('válvulas', 'entrada')) { hw.valvulaFria = 0; hw.valvulaCaliente = 0; return; }   // espera
+      if (abrir) {
+        if (!s.tina.tomar('válvulas', 'entrada')) { hw.valvula = false; return; }   // espera
       } else s.tina.libera('válvulas');
-      hw.valvulaFria = fria; hw.valvulaCaliente = caliente;
+      hw.valvula = !!abrir;
     };
     hw.setBomba = function (on) {
       if (!hw.energia) { hw.bomba = false; return; }
@@ -257,7 +251,7 @@
     // ------------------------------------------------------------------
     // Persistencia del "mundo" (para que recargar la página sea como un corte)
     // ------------------------------------------------------------------
-    const CAMPOS = ['tapaAbierta', 'prendas', 'aguaLibreL', 'tempC', 'canillaAbierta', 'aguaCalienteConectada',
+    const CAMPOS = ['tapaAbierta', 'prendas', 'aguaLibreL', 'tempC', 'canillaAbierta',
       'desagoteTapado', 'desbalance', 'caudalimetroL', 'desagotadoL', 'sigId'];
     hw.serializar = function () {
       const o = {};

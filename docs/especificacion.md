@@ -16,14 +16,14 @@ Todos los números están en un solo archivo, `js/config.js`: si el profesor pid
 | Mecanismo | Impulsor en el fondo del tambor |
 | Programas | Normal/Algodón, Sintéticos, Delicado, Pesado/Toallas, Rápido, Vapor/Higiene, Enjuague + Centrifugado, Solo centrifugado, Autolimpieza |
 | Vapor | Programa propio (Vapor / Higiene) |
-| Temperatura | Fría, 30, 40 y 60 °C con resistencia interna; usa el agua caliente de red si está conectada |
+| Temperatura | Fría, 30, 40 y 60 °C con resistencia interna (el agua entra fría) |
 | Tapa | Nunca se traba. Abrirla pausa al instante; cerrarla continúa. El vapor se corta en el mismo instante en que se abre |
 | Agregar ropa | En cualquier momento. Solo se detiene si se pasa el límite |
 | Corte de luz | Hasta 19:59 continúa donde quedó; desde 20:00 desagota y reinicia el programa automáticamente |
 | Desbalance real | Sí: hasta 3 intentos de redistribuir; si no se puede, centrifuga a 400 rpm y avisa (E4) |
 | Inicio diferido | "Inicia en X horas", de 30 min a 24 h |
 | Memoria | 3 favoritos (M1, M2, M3) y recuerda el último programa usado |
-| Autolimpieza | Solo con el tambor vacío, agua caliente + vapor, aviso cada 30 lavados |
+| Autolimpieza | Solo con el tambor vacío, agua a 60 °C + vapor, aviso cada 30 lavados |
 | Marca | LAVACRÁN, de Alacrán Group. Lavarropas blanco con tapa de vidrio |
 | Fallas extra | E1 falta de agua, E2 desagote tapado, E3 «Función 8: carga desequilibrada (excede el kilaje)», E4 desbalance al centrifugar (función extra) |
 
@@ -35,7 +35,7 @@ Todos los números están en un solo archivo, `js/config.js`: si el profesor pid
 | Nivel automático | 20 L + 5 L por kg, entre 25 y 70 L (1 kg → 25 L, 6 kg → 50 L, 10 kg → 70 L) |
 | Reposición de agua | Si mientras lava el nivel baja 3 L (la ropa absorbe), vuelve a llenar hasta el objetivo |
 | Caudal de entrada / desagote | 15 L/min / 25 L/min |
-| Agua fría / caliente de red | 22 °C / 55 °C |
+| Agua de red (fría) | 22 °C |
 | Resistencia / generador de vapor | 2000 W / 2000 W (vapor hasta 75 °C) |
 | Centrifugado | Sin, 400, 600, 800 rpm (sube 60 rpm/s, frena 150 rpm/s); intermedio a 400 rpm |
 | Tara (tina + tambor sobre las celdas de carga) | 18 kg |
@@ -47,7 +47,7 @@ Todos los números están en un solo archivo, `js/config.js`: si el profesor pid
 
 ## 3. Programas
 
-Duraciones medidas con la simulación (agua caliente conectada salvo que se indique).
+Duraciones aproximadas: con temperatura, el tiempo de calentar con la resistencia se suma al lavado (ver abajo).
 
 | Programa | Máx. | Temp. por defecto | Centrif. por defecto | Pasos | Duración |
 |---|---|---|---|---|---|
@@ -61,7 +61,7 @@ Duraciones medidas con la simulación (agua caliente conectada salvo que se indi
 | Solo centrifugado | 10 kg | — | 800 | desagote, centrifugado 7 min | 8 min |
 | Autolimpieza del tambor | vacío | 60 °C | 400 | 70 L a 60 °C, 8 min de vapor, 1 enjuague | 63 min |
 
-Normal a 60 °C con 10 kg: 97 min con agua caliente de red y 187 min sin ella (la resistencia calienta todo desde 22 °C).
+Normal a 60 °C con 10 kg: unos 187 min, porque la resistencia calienta todo el agua desde 22 °C.
 
 ## 4. Reglas en detalle
 
@@ -80,7 +80,6 @@ Las celdas de carga miden todo junto: tina + agua + ropa. Para saber cuánta rop
 5. Al bajar del límite y cerrar la tapa, sigue lavando y recalcula el nivel automático (por ejemplo, de 50 a 60 L al pasar de 6 a 8 kg).
 6. Si se saca toda la ropa a mitad de un lavado o enjuague, avisa «No hay ropa en el tambor», cancela, desagota y vuelve a reposo (igual que el pesaje al arrancar vacío). Antes de cancelar lo confirma con la medición directa `peso − tara − agua libre` ≈ 0, porque la ropa mojada se lleva su agua y la cuenta por diferencia puede dar casi cero aunque quede ropa.
 
-Control cruzado, válido antes del primer desagote: `ropa ≈ peso − tara − litros cargados` (1 L de agua ≈ 1 kg). Se ve en la pestaña Sensores.
 
 ### Tapa de cierre suave (función 9)
 - Nunca se traba, en ninguna fase.
@@ -163,8 +162,7 @@ Están en `tests/pruebas.js` y se ven en `pruebas.html`.
 | 23 | Desbalance que no se corrige | 3 intentos, E4 y 400 rpm |
 | 24 | Canilla cerrada | E1; al abrirla y presionar Inicio sigue |
 | 25 | Desagote tapado | E2; al destaparlo y presionar Inicio sigue |
-| 26 | 60 °C sin agua caliente | Calienta con la resistencia hasta 60 °C |
-| 27 | 40 °C con agua caliente | Llega casi sin usar la resistencia |
+| 26 | 60 °C | El agua entra fría y la resistencia la calienta hasta 60 °C |
 | 28 | Pausar, reanudar y cancelar | Pausa, sigue, y al cancelar desagota y vuelve a reposo |
 | 29 | Programa Normal completo con 6 kg | Termina entre 45 y 90 min, sin agua y cuenta un lavado |
 | 30 | Apagar con un programa en marcha | No se apaga |
@@ -174,10 +172,7 @@ Están en `tests/pruebas.js` y se ven en `pruebas.html`.
 | 34 | Abrir la tapa con el ciclo en marcha | La balanza muestra «peso total = tambor + agua + ropa» y cuánto falta o sobra para el límite |
 | 35 | Intentar llenar mientras la bomba desagota | El mutex de la tina hace esperar a las válvulas (líneas MUTEX en el registro) |
 | 36 | Corte de luz durante el pesaje (5 min / 20:00) | Repite el pesaje / desagota y vuelve a pesar; en los dos casos sigue |
-| 37 | Cada botón del modo presentación | Deja la situación preparada y la explica en 2 o 3 líneas |
-| 38 | Primer uso | La franja amarilla indica: abrir la tapa, cargar, cerrar, elegir programa e Inicio, y resalta el botón |
-| 39 | Modo simple | Oculta la mesa de pruebas técnica y el sistema operativo; queda la máquina y la ropa |
-| 40 | 60 °C sin agua caliente | Calienta con la resistencia de 2400 W (1 h a 1 h 40 min según la carga) y avisa cuánto tarda |
+| 40 | 60 °C con 4 a 10 kg | Calienta con la resistencia de 2400 W (1 h a 1 h 40 min según la carga) y avisa cuánto tarda |
 | 41 | Lavar 6 kg, cortar la luz 5 min y agregar 8 kg durante el corte | Al volver la luz repesa: E3 con 4 kg de exceso y no sigue hasta retirarlos |
 | 42 | Lo mismo con un corte de 25 min | Repesa, marca E3 y no reinicia el lavado con el exceso adentro |
 | 43 | E3 en marcha y después un corte de 25 min | Sigue detenido con E3 hasta retirar el exceso |

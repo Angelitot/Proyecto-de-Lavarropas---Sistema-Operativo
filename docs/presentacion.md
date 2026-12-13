@@ -1,5 +1,7 @@
 # Guion de la presentación (30 minutos)
 
+> **Aviso (versión simplificada, diciembre 2026):** el simulador ya no tiene Modo presentación, pestaña Planificador, sonidos ni agua caliente. Donde este guion dice «botón X del modo presentación», hacer la situación a mano con el panel y la Mesa de pruebas (ver `docs/botones-y-funciones.md`).
+
 Son **10 partes de unos 3 minutos**. Cada parte la presenta una persona; se pueden armar 5 parejas con partes consecutivas (1+2, 3+4, 5+6, 7+8, 9+10). El profesor evalúa sobre todo la **lógica del sistema**, así que todas las partes explican *qué decide el sistema operativo y por qué*.
 
 **Antes de empezar:** abrir `index.html` (o la página de GitHub Pages), elegir velocidad **x60** y abrir la sección **Modo presentación** de la Mesa de pruebas. Cada botón deja la máquina limpia, prepara la situación sola y escribe 2 o 3 líneas con la explicación. Entre parte y parte conviene tocar **«Dejar la máquina limpia»**.
@@ -36,7 +38,7 @@ Son **10 partes de unos 3 minutos**. Cada parte la presenta una persona; se pued
 **Preguntas difíciles:**
 - *¿Esto es realmente un sistema operativo?* Sí, uno embebido: planifica tareas por prioridad, atiende interrupciones, administra un recurso compartido con un mutex y guarda estado en memoria no volátil. No tiene sistema de archivos ni memoria virtual porque un lavarropas no los necesita.
 - *¿Por qué está hecho en JavaScript?* Para poder verlo animado en cualquier computadora sin instalar nada. La lógica (ticks, interrupciones, estados) es la misma que se escribiría en C para un microcontrolador.
-- *¿Cómo sabemos que funciona?* Hay 48 pruebas automáticas (`pruebas.html` o `node tests/correr-en-node.js`).
+- *¿Cómo sabemos que funciona?* Hay 46 pruebas automáticas (`pruebas.html` o `node tests/correr-en-node.js`).
 
 ---
 
@@ -199,7 +201,7 @@ Son **10 partes de unos 3 minutos**. Cada parte la presenta una persona; se pued
 - **Función 1:** el panel digital tiene perilla de programas, Temp., Nivel, Centrif., Diferido, M1 a M3 e Inicio/Pausa (mantener 2 s cancela). Cada tecla es una interrupción IRQ2. Solo el centrifugado se puede cambiar con el programa en marcha.
 - **Memoria de programas:** mantener M1, M2 o M3 por 1,5 s guarda la configuración; tocar el botón la recupera. También recuerda el último programa usado.
 - **Función 7, inicio diferido:** de 30 minutos a 24 horas. La tarea T4 compara cada segundo contra el reloj RTC, que sigue con batería aunque se corte la luz.
-- **Pruebas:** 48 pruebas automáticas simulan situaciones completas (una hora de lavado en milisegundos). Mostrar `pruebas.html` en verde.
+- **Pruebas:** 46 pruebas automáticas simulan situaciones completas (una hora de lavado en milisegundos). Mostrar `pruebas.html` en verde.
 - **Conclusión:** un lavarropas necesita un SO porque debe atender eventos del mundo real a tiempo, repartir un recurso compartido y sobrevivir a un corte de luz sin perder el trabajo.
 
 **Código:** `js/panel/control.js`: `C.isr`, `ACCIONES`. `js/panel/memoria.js`. `js/panel/diferido.js`: `D.programar`, `D.tarea`. `tests/pruebas.js`.

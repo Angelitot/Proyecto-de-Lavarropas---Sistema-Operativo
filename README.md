@@ -6,18 +6,16 @@ Proyecto de la materia Sistemas Operativos. Prototipo 1.
 **Pruébalo en el navegador:** https://angelitot.github.io/Proyecto-de-Lavarropas---Sistema-Operativo/
 También funciona sin internet: descarga el repositorio y abre `index.html` con doble clic.
 
-**Pruebas automáticas:** [`pruebas.html`](pruebas.html) verifica las 48 reglas acordadas en segundos.
+**Pruebas automáticas:** [`pruebas.html`](pruebas.html) verifica las 46 reglas acordadas en segundos.
 
 ![Simulador LAVACRÁN: panel, lavarropas por dentro, mesa de pruebas y consola del sistema operativo](docs/img/simulador.jpg)
 
 ## Qué hay en la pantalla
 
-- **Modo simple / modo técnico** (botón de arriba) y una franja que indica el próximo paso a seguir.
-- **Panel de control**: perilla con 9 programas, pantalla digital y teclas (Temp., Nivel, Centrif., Diferido, M1–M3, Sonido, Inicio/Pausa).
+- **Panel de control**: perilla con 9 programas, pantalla digital y teclas (Temp., Nivel, Centrif., Diferido, M1–M3, Inicio/Pausa).
 - **El lavarropas**: se ve el agua subir, la ropa girar, el vapor, la resistencia y el motor. «Ver por dentro» vuelve transparente el gabinete y muestra cada sensor con su lectura.
-- **Modo presentación** (arriba de la Mesa de pruebas): un botón por cada función del profesor y por cada extra; prepara la situación sola y explica qué decidió el SO y por qué.
 - **Mesa de pruebas**: simula el mundo real: cargar ropa (también una cantidad al azar, de 0,5 a 15 kg), abrir la tapa, cortar la luz, cerrar la canilla, tapar el desagote, amontonar la ropa.
-- **Sistema operativo**: el plan de pasos del ciclo, los sensores, el planificador (con el diagrama de Gantt de la CPU y el mutex de la tina), la memoria (RAM contra EEPROM) y el registro de todo lo que decide el SO.
+- **Sistema operativo**: el plan de pasos del ciclo, los sensores, la memoria (RAM contra EEPROM) y el registro de todo lo que decide el SO.
 
 La simulación corre a x60 (1 minuto de lavado = 1 segundo). «Adelantar fase» salta al paso siguiente.
 
@@ -35,7 +33,7 @@ La simulación corre a x60 (1 minuto de lavado = 1 segundo). «Adelantar fase» 
 | 8 | Carga desequilibrada (excede el kilaje) | Máximo 10 kg; Sintéticos 5 kg, Delicado y Rápido 3 kg. Código E3, que en pantalla se muestra como «Función 8» | `js/sensores/sensores.js` |
 | 9 | Tapa de cierre suave | Nunca se traba. Abrir = pausa; cerrar = sigue solo | `js/seguridad/tapa.js` |
 | + | Memoria de programas | M1, M2, M3 (mantener 1,5 s para guardar) y recuerda el último usado | `js/panel/memoria.js` |
-| + | Selección de temperatura | Fría, 30, 40 y 60 °C. Usa el agua caliente de red si está conectada | `js/nucleo/ciclo.js` |
+| + | Selección de temperatura | Fría, 30, 40 y 60 °C. El agua entra fría y la resistencia la calienta | `js/nucleo/ciclo.js` |
 | + | Centrifugado ajustable | Sin, 400, 600 y 800 rpm. Se puede cambiar con el programa en marcha | `js/panel/control.js` |
 | + | Agregar ropa en marcha | En cualquier momento. Si pasa el límite se detiene hasta que se saque el exceso | `js/sensores/sensores.js` |
 | + | Corte de luz | Hasta 19:59 continúa donde quedó; desde 20:00 desagota y reinicia el programa | `js/seguridad/energia.js` |
@@ -60,7 +58,7 @@ Rama `pareja-1-panel` · Archivos `js/panel/` · Funciones 1 y 7, memoria de pro
 
 ### Pareja 2 · Abdias Ruiz y Sergio Chamorro · Sensores y hardware simulado
 Rama `pareja-2-sensores` · Archivos `js/sensores/`, `js/hardware/` · Funciones 2, 3 y 8, agregar ropa en marcha y detección de desbalance.
-- [ ] Explicar con un dibujo el cálculo de agua + ropa (método de la tapa y control cruzado).
+- [ ] Explicar con un dibujo el cálculo de agua + ropa (método de la tapa y repesaje al volver la luz).
 - [ ] Probar los casos límite: 9,95 kg, 10,00 kg y 10,06 kg, y los límites por programa.
 - [ ] Mejorar el filtro del sensor de peso (por ejemplo, mediana de 5 lecturas) y comparar.
 - [ ] Justificar para la presentación la fórmula del nivel automático.
@@ -78,7 +76,7 @@ Rama `pareja-4-seguridad` · Archivos `js/seguridad/` · Función 9, corte de lu
 - [ ] Avisar si la tapa queda abierta más de 5 minutos con el programa en pausa.
 - [ ] Hacer la tabla de códigos de error para el manual.
 
-### Pareja 5 · Pedro González y Alma Cáceres · Animación, sonido y demo
+### Pareja 5 · Pedro González y Alma Cáceres · Animación y demo
 Rama `pareja-5-animacion` · Archivos `js/animacion/`, `css/`, `index.html`.
 - [ ] Revisar que se vea bien en celular y en el proyector del aula.
 - [ ] Escribir el guion de la demo y grabar el video o la presentación para diciembre.
@@ -123,7 +121,7 @@ js/hardware/          lavarropas físico simulado (agua, motor, ropa, sensores, 
 js/sensores/          carga, nivel automático, sobrecarga, desbalance
 js/seguridad/         tapa, corte de luz, alarmas
 js/panel/             teclas, memoria de programas, inicio diferido, dibujo del panel
-js/animacion/         dibujo del lavarropas, sonidos, mesa de pruebas, modo presentación
+js/animacion/         dibujo del lavarropas y mesa de pruebas
 tests/                pruebas (también corren con: node tests/correr-en-node.js)
 docs/                 especificación, arquitectura, trazabilidad, guion, manual, diagramas y guía de Git
 assets/               logo de Alacrán Group

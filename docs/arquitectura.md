@@ -10,7 +10,7 @@ El simulador separa tres cosas, igual que en un lavarropas real:
 flowchart LR
   subgraph HW["Hardware simulado (planta.js)"]
     SEN["Sensores: celdas de carga, presostato, NTC, tacómetro, acelerómetro, interruptor de tapa"]
-    ACT["Actuadores: válvulas fría y caliente, bomba, resistencia, generador de vapor, motor"]
+    ACT["Actuadores: válvula de entrada, bomba, resistencia, generador de vapor, motor"]
   end
   subgraph SO["LAVACRÁN OS"]
     K["Núcleo: reloj, interrupciones, planificador, eventos"]
@@ -62,7 +62,7 @@ Prioridades fijas, estilo RTOS: en cada tick se recorren las tareas de mayor a m
 | T4 Inicio diferido | 4 | 1 s | Arranca el programa a la hora programada |
 | T5 Memoria no volátil | 5 | 5 s | Guarda un checkpoint del estado |
 
-La pestaña **Planificador** de la consola muestra cuántas veces corrió cada tarea y cuántas veces llegó cada interrupción.
+Las tareas son cooperativas (una que empezó termina sin que otra la expropie); las interrupciones sí cortan el flujo y se atienden antes.
 
 ## Máquina de estados (`js/nucleo/ciclo.js`)
 
@@ -160,7 +160,6 @@ Así cada pareja trabaja en su archivo sin pisarse: la lógica no depende del di
 
 La tina es un recurso compartido: el agua no puede entrar y salir a la vez, y el motor no debe centrifugar mientras entra agua. El núcleo (`js/nucleo/mutex.js`) la entrega a **una clase por vez**: *entrada* (válvulas) o *salida* (bomba y centrifugado, que sí pueden compartirla). Los drivers de los actuadores en `js/hardware/planta.js` piden el mutex antes de energizar. Si hay conflicto el pedido **espera** (no bloquea: el SO lo reintenta en el próximo tick, así que no hay interbloqueo) y todo queda en el registro como `TOMA`, `LIBERA` y `ESPERA`.
 
-## Línea de tiempo de la CPU y memoria
+## Memoria
 
-- El núcleo anota qué tarea o interrupción usó la CPU en cada tick (`k.marcar`); la pestaña **Planificador** lo dibuja como diagrama de Gantt de los últimos 3 s. Las tareas son cooperativas (no se expropian entre sí); las interrupciones sí cortan el flujo.
 - La pestaña **Memoria** muestra la RAM (estado del ciclo, se pierde con un corte) contra la EEPROM (checkpoint, favoritos, contador de lavados, sobreviven).

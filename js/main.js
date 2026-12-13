@@ -12,12 +12,10 @@
   L.sistema = s;                                   // para curiosear desde la consola del navegador
   L.arrancarSistema(s);
 
-  const sonidos = L.crearSonidos(s.eeprom);
   const maquina = L.crearLavarropas(s, $('lavarropas'));
-  const panel = L.crearPanel(s, sonidos);
+  const panel = L.crearPanel(s);
   const consola = L.crearConsola(s);
-  const demo = L.crearDemo(s, maquina, sonidos);
-  L.crearPresentacion(s, maquina);
+  const demo = L.crearDemo(s, maquina);
 
   // ---------------- Velocidad de la simulación ----------------
   let velocidad = Number(s.eeprom.leer('velocidad')) || 60;
@@ -53,15 +51,8 @@
   maquina.setRayos(chkRayos.checked);
   chkRayos.addEventListener('change', () => { maquina.setRayos(chkRayos.checked); s.eeprom.escribir('rayos', chkRayos.checked); });
 
-  // ---------------- Sonidos de eventos ----------------
-  s.kernel.on('ciclo:inicio', () => sonidos.inicio());
-  s.kernel.on('ciclo:fin', e => { if (e.resultado === 'terminado') sonidos.fin(); });
-  s.kernel.on('tapa', e => sonidos.tapa(e.abierta));
-  s.kernel.on('energia', e => (e.hay ? sonidos.arranque() : sonidos.apagado()));
-  document.addEventListener('pointerdown', () => sonidos.desbloquear(), { once: true });
-
   // ---------------- Reloj de la página ----------------
-  let ultimo = performance.now(), acumulado = 0, ultimoPanel = 0, ultimaVista = 0, ultimaAlarma = 0;
+  let ultimo = performance.now(), acumulado = 0, ultimoPanel = 0, ultimaVista = 0;
   function cuadro(ahora) {
     const dtReal = Math.min(0.25, Math.max(0, (ahora - ultimo) / 1000));
     ultimo = ahora;
@@ -74,7 +65,6 @@
     if (ahora - ultimoPanel > 90 || !panel.ultima) { panel.render(ahora); ultimoPanel = ahora; }
     maquina.render(dtReal, ahora / 1000, panel.ultima);
     if (ahora - ultimaVista > 250) { consola.render(); demo.render(); ultimaVista = ahora; }
-    if (s.alarmas.sonando() && s.kernel.enEjecucion && ahora - ultimaAlarma > 2600) { sonidos.alarma(); ultimaAlarma = ahora; }
     requestAnimationFrame(cuadro);
   }
   requestAnimationFrame(cuadro);

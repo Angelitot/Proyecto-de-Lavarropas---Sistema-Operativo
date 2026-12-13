@@ -14,8 +14,6 @@
  *   el agua deja de cambiar. Se guarda el peso en ese instante; todo lo que
  *   aumente mientras la tapa está abierta es ropa nueva.
  *     ropa total = ropa registrada + (peso ahora - peso al abrir)
- *   Control cruzado (válido antes del primer desagote):
- *     ropa ≈ peso - tara - litros cargados   (1 L de agua ≈ 1 kg)
  *
  * Responsable: Pareja 2 (sensores y hardware).
  */
@@ -69,14 +67,6 @@
     S.nivelAuto = function (kg) {
       const n = c.nivelAuto;
       return Math.round(u.limitar(n.baseL + n.porKgL * kg, n.minL, n.maxL));
-    };
-
-    /** Control cruzado: solo vale si todavía no se desagotó nada en este ciclo. */
-    S.controlCruzadoKg = function () {
-      const ci = s.ciclo;
-      if (!ci.activo() || ci.desagotesHechos > 0 || ci.aguaAlInicio > 0.5) return null;
-      const litros = s.hw.leerCaudalimetroL() - ci.litrosAlInicio;
-      return S.pesoKg - c.taraKg - litros;
     };
 
     /** ¿El SO ya sabe cuánta ropa hay? (antes de terminar el pesaje, no) */

@@ -3,7 +3,6 @@
  *
  *  Ciclo:        programa, carga, plan de pasos y avance
  *  Sensores:     lecturas en vivo y estado de cada actuador
- *  Planificador: Gantt de la CPU, tareas (prioridad, período, ejecuciones), interrupciones y mutex
  *  Memoria:      qué hay en RAM (se pierde con un corte) y en EEPROM (sobrevive)
  *  Registro:     cada IRQ, cambio de estado, alerta y decisión del SO
  *
@@ -20,10 +19,10 @@
   L.crearConsola = function (s) {
     const $ = id => document.getElementById(id);
     const u = L.util;
-    const C = { vista: 'ciclo', firmaPlan: '', pegado: true, congelado: false, trazaCongelada: null, tickCongelado: 0 };
+    const C = { vista: 'ciclo', firmaPlan: '', pegado: true };
 
     // ---------------- Pestañas ----------------
-    const pestanas = ['ciclo', 'sensores', 'planificador', 'memoria'];
+    const pestanas = ['ciclo', 'sensores', 'memoria'];
     pestanas.forEach((t, i) => {
       const b = $('tab-' + t);
       b.addEventListener('click', () => mostrar(t));
@@ -151,12 +150,11 @@
 
     function vistaSensores() {
       const sen = s.sensores, hw = s.hw, ci = s.ciclo, c = s.config;
-      const cruzado = sen.controlCruzadoKg();
       const real = hw.ropaKg();
       const html = [
         medidor('Peso bruto (celdas de carga)', sen.pesoKg, `${u.kg(sen.pesoKg, 2)} kg`, 110, c.taraKg, `Tara de tina y tambor: ${u.kg(c.taraKg)} kg`),
         medidor('Ropa según el SO', sen.ropaEnVivoKg(), `${u.kg(sen.ropaEnVivoKg(), 2)} kg`, 12, ci.activo() ? ci.limiteKg() : c.capacidadMaxKg,
-          `Real en el simulador: ${u.kg(real, 2)} kg${cruzado != null ? `; control cruzado (peso − tara − litros): ${u.kg(cruzado, 2)} kg` : ''}`),
+          `Real en el simulador: ${u.kg(real, 2)} kg`),
         medidor('Nivel de agua (presostato)', sen.nivelL, `${u.kg(sen.nivelL)} L`, 80, ci.activo() ? ci.litrosObjetivo : null,
           `Caudalímetro: ${u.kg(hw.leerCaudalimetroL(), 0)} L cargados desde que se instaló`),
         medidor('Temperatura (NTC)', sen.tempC, `${u.kg(sen.tempC)} °C`, 90, ci.activo() && ci.sel.temp ? ci.sel.temp : null),
@@ -164,7 +162,7 @@
         medidor('Vibración (acelerómetro)', sen.vibracion, `${Math.round(sen.vibracion)}`, 100, c.vibracionUmbral, `Umbral de desbalance: ${c.vibracionUmbral}`)
       ].join('');
       const chips = [
-        ['Válvula fría', hw.valvulaFria > 0], ['Válvula caliente', hw.valvulaCaliente > 0], ['Bomba', hw.bomba],
+        ['Válvula de entrada', hw.valvula], ['Bomba', hw.bomba],
         ['Resistencia', hw.resistencia, true], ['Vapor', hw.vapor, true],
         [`Motor: ${hw.motor.modo}`, hw.motor.modo !== 'apagado'], [`Tapa ${hw.tapaAbierta ? 'abierta' : 'cerrada'}`, hw.tapaAbierta],
         [hw.energia ? 'Con energía' : 'Sin energía', hw.energia]
@@ -211,62 +209,8 @@
           <section class="mem-col mem-ram"><h4>RAM <small>se pierde con el corte</small></h4><div class="so-datos">${ram.join('')}</div></section>
           <section class="mem-col mem-rom"><h4>EEPROM <small>sobrevive al corte</small></h4><div class="so-datos">${rom.join('')}</div></section>
         </div>
-        <p class="gantt-nota">${sinLuz ? '<b>Sin energía:</b> la RAM quedó vacía. Todo lo que el SO sabe de este lavado está en la EEPROM (checkpoint), guardada por la NMI antes del apagón y cada 5 s por la tarea T5. ' : ''}Al volver la luz, el arranque lee el checkpoint y decide: menos de 20:00 de corte, retoma el mismo paso; 20:00 o más, desagota y reinicia. Los favoritos y el contador de lavados nunca estuvieron en RAM.</p>`;
+        <p class="gantt-nota">${sinLuz ? '<b>Sin energía:</b> la RAM quedó vacía. Todo lo que el SO sabe de este lavado está en la EEPROM (checkpoint), guardada por la NMI antes del apagón y cada 5 s por la tarea T5. ' : ''}Al volver la luz, el arranque lee el checkpoint, vuelve a pesar la ropa y decide: menos de 20:00 de corte, retoma el mismo paso; 20:00 o más, desagota y reinicia. Los favoritos y el contador de lavados nunca estuvieron en RAM.</p>`;
     }
-
-    const TICKS_GANTT = 30;      // 30 ticks de 100 ms = 3 s simulados
-    /** Diagrama de Gantt: una fila por tarea y por interrupción, una columna por tick. */
-    function gantt() {
-      const k = s.kernel;
-      const traza = C.congelado && C.trazaCongelada ? C.trazaCongelada : k.traza;
-      const ultimo = C.congelado && C.trazaCongelada ? C.tickCongelado : k.ticks;
-      const desde = ultimo - TICKS_GANTT + 1;
-      const usados = new Set(traza.filter(m => m.tick >= desde).map(m => m.tick + ':' + m.id));
-      const filas = [
-        ...k.tareas.map(t => ({ id: t.id, etq: `${t.id} ${t.nombre}`, clase: 'tarea' })),
-        ...Object.values(k.irqs).sort((a, b) => a.prioridad - b.prioridad).map(e => ({ id: e.num, etq: `${e.num} ${e.nombre}`, clase: 'irq' }))
-      ];
-      const cab = Array.from({ length: TICKS_GANTT }, (_, i) => `<i class="${(desde + i) % 10 === 0 ? 'seg' : ''}"></i>`).join('');
-      const cuerpo = filas.map(f => {
-        let celdas = '';
-        for (let i = 0; i < TICKS_GANTT; i++) celdas += `<i class="${usados.has((desde + i) + ':' + f.id) ? 'on ' + f.clase : ''}${(desde + i) % 10 === 0 ? ' seg' : ''}"></i>`;
-        return `<div class="gantt-fila"><span class="gantt-etq">${esc(f.etq)}</span><span class="gantt-celdas">${celdas}</span></div>`;
-      }).join('');
-      return `<div class="gantt" aria-label="Línea de tiempo de la CPU, últimos 3 segundos simulados">
-        <div class="gantt-fila gantt-cab"><span class="gantt-etq">3 s simulados (1 columna = 1 tick)</span><span class="gantt-celdas">${cab}</span></div>${cuerpo}</div>`;
-    }
-
-    function vistaPlanificador() {
-      const k = s.kernel;
-      const tareas = k.tareas.map(t => `<tr><td>${t.id}</td><td class="txt">${esc(t.nombre)}</td><td>${t.prioridad}</td><td>${t.periodoMs >= 1000 ? t.periodoMs / 1000 + ' s' : t.periodoMs + ' ms'}</td><td>${t.ejecuciones.toLocaleString('es')}</td><td class="txt">${!k.enEjecucion ? 'sin CPU' : t.estado.toLowerCase()}</td></tr>`).join('');
-      const irqs = Object.values(k.irqs).sort((a, b) => a.prioridad - b.prioridad)
-        .map(e => `<tr><td>${e.num}</td><td class="txt">${esc(e.nombre)}</td><td>${e.prioridad}</td><td>${e.cuenta.toLocaleString('es')}</td><td>${e.ultimaMs != null ? u.hora(e.ultimaMs) : '—'}</td></tr>`).join('');
-      // El esqueleto se arma una sola vez (así la casilla «Congelar» no se reemplaza mientras se hace clic)
-      if (!$('chk-gantt')) {
-        $('so-planificador').innerHTML = `
-          <div class="gantt-barra"><p class="so-subtitulo">Línea de tiempo de la CPU</p>
-            <label class="interruptor interruptor-mini"><input type="checkbox" id="chk-gantt"><span>Congelar</span></label></div>
-          <div id="gantt-caja"></div>
-          <p class="gantt-nota"><b>Las tareas son cooperativas:</b> una tarea que empezó se ejecuta hasta terminar y ninguna otra la expropia; la prioridad solo decide cuál corre primero en cada tick. <b>Las interrupciones sí cortan el flujo:</b> se atienden antes que las tareas (la NMI antes que todas). Con velocidad x60 el diagrama corre muy rápido: usá x1 o «Congelar».</p>
-          <div id="plan-tablas"></div>`;
-      }
-      $('gantt-caja').innerHTML = gantt();
-      $('plan-tablas').innerHTML = `
-        <table class="so-tabla"><thead><tr><th>Tarea</th><th>Nombre</th><th>Prior.</th><th>Período</th><th>Veces</th><th>Estado</th></tr></thead><tbody>${tareas}</tbody></table>
-        <p class="so-subtitulo">Recurso compartido: la tina (mutex)</p>
-        <p class="gantt-nota" style="margin-top:0">Ahora: <b>${esc(s.tina.estado())}</b>. Tomas: ${s.tina.tomas.toLocaleString('es')}, esperas: ${s.tina.esperas.toLocaleString('es')}, violaciones: ${s.tina.violaciones}. Entrada (válvulas) y salida (bomba, centrifugado) nunca la usan a la vez.</p>
-        <p class="so-subtitulo">Interrupciones (se atienden antes que las tareas)</p>
-        <table class="so-tabla"><thead><tr><th>Línea</th><th>Dispositivo</th><th>Prior.</th><th>Veces</th><th>Última</th></tr></thead><tbody>${irqs}</tbody></table>
-        <p style="font-size:12.5px;color:var(--so-suave);margin-top:10px;max-width:60ch">En cada tick de 100 ms el núcleo atiende las interrupciones pendientes y después ejecuta, de mayor a menor prioridad, las tareas cuyo período se cumplió.</p>`;
-    }
-
-    $('so-planificador').addEventListener('change', e => {
-      if (e.target.id !== 'chk-gantt') return;
-      C.congelado = e.target.checked;
-      C.trazaCongelada = C.congelado ? s.kernel.traza.slice() : null;
-      C.tickCongelado = s.kernel.ticks;
-      C.render();
-    });
 
     // ---------------- Balanza (con la tapa abierta y un ciclo en marcha) ----------------
     function renderBalanza() {
@@ -306,7 +250,6 @@
       $('so-paso').textContent = !k.enEjecucion ? 'CPU sin energía' : ci.activo() && ci.paso ? `${ci.indice + 1} de ${ci.plan.length}: ${L.nombrePaso(ci.paso)}` : 'sin programa';
       if (C.vista === 'ciclo') vistaCiclo();
       else if (C.vista === 'sensores') vistaSensores();
-      else if (C.vista === 'planificador') vistaPlanificador();
       else vistaMemoria();
     };
 
