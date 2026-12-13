@@ -211,7 +211,42 @@
       if (Math.abs(delta) < 0.05) return;
       ciclo.ropaKg = kg;
       s.kernel.log('SENSOR', `${delta > 0 ? 'Ropa agregada' : 'Ropa retirada'} durante el ciclo: ${delta > 0 ? '+' : ''}${u.kg(delta)} kg, total ${u.kg(kg)} kg`);
+      if (tamborVacioInvalido(kg)) return;
       ajustarPorCarga(true);
+    };
+
+    /**
+     * Si en un programa de lavado o enjuague sacan toda la ropa a mitad del ciclo,
+     * no tiene sentido seguir lavando vacío: avisa, desagota y vuelve a reposo
+     * (la misma validación que hace el pesaje al arrancar).
+     */
+    function tamborVacioInvalido(kg) {
+      const prog = ciclo.programa;
+      if (kg >= 0.1 || !prog || !(prog.tipo === 'lavado' || prog.tipo === 'enjuague') || ciclo.cancelando) return false;
+      // La cuenta por diferencia de peso puede dar casi 0 si sacaron ropa mojada (se lleva su agua):
+      // se confirma con la medición directa antes de cancelar.
+      if (!s.sensores.tamborVacio()) return false;
+      s.kernel.log('ALERTA', 'Función 2 · El tambor quedó sin ropa: se cancela el programa, desagota y vuelve a reposo');
+      s.control.avisar('No hay ropa en el tambor: programa cancelado');
+      ciclo.cancelar(true);
+      return true;
+    }
+
+    /**
+     * Al volver la luz (corte corto) se compara la ropa repesada con la que el SO
+     * tenía registrada. Valida igual que si la hubieran puesto con la tapa abierta:
+     * más del límite → E3 y espera; sin ropa → cancela; si no, ajusta nivel y tiempos.
+     */
+    ciclo.verificarCargaTrasCorte = function (r) {
+      if (!ciclo.activo()) return;
+      if (Math.abs(r.cambio) >= 0.05) {
+        s.kernel.log('SENSOR', `Repesaje al volver la luz: ${r.cambio > 0 ? 'se agregaron' : 'se retiraron'} ${u.kg(Math.abs(r.cambio))} kg durante el corte, total ${u.kg(r.kg)} kg`);
+      } else {
+        s.kernel.log('SENSOR', `Repesaje al volver la luz: la carga no cambió (${u.kg(r.kg)} kg)`);
+      }
+      s.sensores.ropaEstimadaKg = r.kg;
+      if (s.sensores.tapa.abierta) return;           // la tapa abierta ya lleva su propia cuenta
+      if (s.sensores.revisarLimite(r.kg)) ciclo.cambiarCarga(r.kg);
     };
 
     function mantenerNivel(p) {
@@ -514,8 +549,8 @@
     };
 
     /** Corte de 20 min o más: desagota y arranca el programa otra vez. */
-    ciclo.reiniciarDesdeCero = function (cp) {
-      const kg = cp.ropaKg || 0;
+    ciclo.reiniciarDesdeCero = function (cp, repeso) {
+      const kg = repeso ? repeso.kg : (cp.ropaKg || 0);
       const sel = cp.sel;
       if (cp.cancelando) {                       // estaba cancelando: solo termina de desagotar
         ciclo.programa = L.programaPorId(cp.programaId);
@@ -526,7 +561,18 @@
         ciclo.cancelar(true);
         return;
       }
+      if (repeso) {
+        if (Math.abs(repeso.cambio) >= 0.05) {
+          s.kernel.log('SENSOR', `Repesaje al volver la luz: ${repeso.cambio > 0 ? 'se agregaron' : 'se retiraron'} ${u.kg(Math.abs(repeso.cambio))} kg durante el corte, total ${u.kg(kg)} kg`);
+        } else {
+          s.kernel.log('SENSOR', `Repesaje al volver la luz: ${u.kg(kg)} kg de ropa`);
+        }
+      }
       ciclo.iniciar(sel, { sinPesaje: kg > 0, kg, desagotePrevio: true, reinicio: true });
+      if (!repeso || !ciclo.activo()) return;
+      if (tamborVacioInvalido(kg)) return;
+      // Con el exceso adentro no se reinicia: E3 y espera a que se retire (no carga agua).
+      s.sensores.revisarLimite(kg);
     };
 
     // ---------------- Estimación del tiempo restante ----------------

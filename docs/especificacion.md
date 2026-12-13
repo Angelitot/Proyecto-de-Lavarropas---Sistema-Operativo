@@ -78,6 +78,7 @@ Las celdas de carga miden todo junto: tina + agua + ropa. Para saber cuánta rop
 3. Todo lo que aumente mientras la tapa está abierta es ropa nueva: `ropa total = ropa registrada + (peso ahora − peso al abrir)`.
 4. Si `ropa total` pasa el límite: **E3** con el exceso en kg ("retire 1,0 kg"). Con la tapa cerrada no continúa.
 5. Al bajar del límite y cerrar la tapa, sigue lavando y recalcula el nivel automático (por ejemplo, de 50 a 60 L al pasar de 6 a 8 kg).
+6. Si se saca toda la ropa a mitad de un lavado o enjuague, avisa «No hay ropa en el tambor», cancela, desagota y vuelve a reposo (igual que el pesaje al arrancar vacío). Antes de cancelar lo confirma con la medición directa `peso − tara − agua libre` ≈ 0, porque la ropa mojada se lleva su agua y la cuenta por diferencia puede dar casi cero aunque quede ropa.
 
 Control cruzado, válido antes del primer desagote: `ropa ≈ peso − tara − litros cargados` (1 L de agua ≈ 1 kg). Se ve en la pestaña Sensores.
 
@@ -95,6 +96,7 @@ Control cruzado, válido antes del primer desagote: `ropa ≈ peso − tara − 
 - **Desde 20:00** desagota el agua que quedó y arranca el programa desde cero, con la carga ya medida.
 - Si el corte ocurre durante un inicio diferido, la cuenta regresiva sigue. Si la hora pasó durante el corte, arranca al volver la luz.
 - Cerrar la pestaña del navegador cuenta como corte: al volver se mide el tiempo real que estuvo cerrada.
+- **Repesaje al volver la luz:** sin energía el agua no se mueve, así que lo que cambió el peso total durante el corte es ropa: `ropa = ropa al cortarse + (peso ahora − peso guardado)`. Se valida igual que con la tapa: si supera el límite, **E3** y no sigue (ni reinicia con el exceso adentro, aunque el corte sea de 20:00 o más); si no queda ropa, cancela y desagota; si no, recalcula nivel y tiempos. Una sobrecarga que ya estaba antes del corte se mantiene después.
 
 ### Desbalance
 - El acelerómetro dispara la IRQ3 si la vibración supera 50 durante el centrifugado.
@@ -176,3 +178,10 @@ Están en `tests/pruebas.js` y se ven en `pruebas.html`.
 | 38 | Primer uso | La franja amarilla indica: abrir la tapa, cargar, cerrar, elegir programa e Inicio, y resalta el botón |
 | 39 | Modo simple | Oculta la mesa de pruebas técnica y el sistema operativo; queda la máquina y la ropa |
 | 40 | 60 °C sin agua caliente | Calienta con la resistencia de 2400 W (1 h a 1 h 40 min según la carga) y avisa cuánto tarda |
+| 41 | Lavar 6 kg, cortar la luz 5 min y agregar 8 kg durante el corte | Al volver la luz repesa: E3 con 4 kg de exceso y no sigue hasta retirarlos |
+| 42 | Lo mismo con un corte de 25 min | Repesa, marca E3 y no reinicia el lavado con el exceso adentro |
+| 43 | E3 en marcha y después un corte de 25 min | Sigue detenido con E3 hasta retirar el exceso |
+| 44 | Corte de 5 min sin tocar la ropa | El repesaje no cambia nada: continúa |
+| 45 | Sacar toda la ropa a mitad del lavado | Cancela, desagota y vuelve a reposo |
+| 46 | Sacar parte de la ropa mojada | No cancela: el sensor confirma que queda ropa |
+| 47 | Vaciar el tambor durante un corte (5 min / 25 min) | Al volver la luz cancela y desagota |

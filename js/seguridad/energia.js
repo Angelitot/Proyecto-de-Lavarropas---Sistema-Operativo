@@ -12,6 +12,8 @@
  *     corte con el reloj (RTC) que tiene batería propia. Con eso decide.
  *  4. Cerrar la pestaña del navegador también cuenta como corte: al volver a abrirla
  *     se mide el tiempo real que estuvo cerrada.
+ *  5. Al volver la luz se repesa la carga (compara el peso total con el guardado):
+ *     si pusieron ropa durante el corte y supera el límite, E3; si sacaron toda, cancela.
  *
  * Responsable: Pareja 4 (seguridad y eventos).
  */
@@ -104,16 +106,19 @@
         decision = s.diferido.restaurar(cp.diferido, durCorteMs);
       } else if (estado === 'EN_MARCHA') {
         s.sensores.importar(cp.sensores);
+        // Durante el corte pudieron poner o sacar ropa: se vuelve a pesar la carga.
+        const repeso = s.sensores.repesarTrasCorte(cp.sensores);
         if (durCorteMs < c.corteLuzLimiteMs) {
           decision = 'continúa donde quedó';
           s.kernel.log('ENERGIA', `Corte de ${txt}: menos de 20:00, continúa donde quedó`);
           s.alarmas.importar(cp.alarmas);
           s.ciclo.restaurar(cp.ciclo);
+          if (repeso) s.ciclo.verificarCargaTrasCorte(repeso);
         } else {
           decision = 'desagota y reinicia el programa';
           s.kernel.log('ENERGIA', `Corte de ${txt}: 20:00 o más, desagota y reinicia el programa desde cero`);
           s.sensores.limpiarSobrecarga();
-          s.ciclo.reiniciarDesdeCero(cp.ciclo);
+          s.ciclo.reiniciarDesdeCero(cp.ciclo, repeso);
         }
       } else {
         s.ciclo.irAReposo();

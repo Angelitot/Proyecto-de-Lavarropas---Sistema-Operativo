@@ -54,6 +54,17 @@
 
     S.pesoNetoKg = () => S.pesoKg - c.taraKg;
 
+    /**
+     * ¿Queda algo en el tambor? Medición directa con dos sensores:
+     *   peso - tara - agua libre (sensor de nivel) = ropa + el agua que tiene absorbida
+     * Si da casi cero no queda ropa (ni seca ni mojada). Se promedian 5 lecturas.
+     */
+    S.tamborVacio = function () {
+      let suma = 0;
+      for (let i = 0; i < 5; i++) suma += s.hw.leerPesoKg() - c.taraKg - s.hw.leerNivelL();
+      return suma / 5 < c.umbralTamborVacioKg;
+    };
+
     /** Función 3: litros según la carga. */
     S.nivelAuto = function (kg) {
       const n = c.nivelAuto;
@@ -198,7 +209,37 @@
       S.sobrecarga = { activa: false, estimadaKg: 0, limiteKg: c.capacidadMaxKg, excesoKg: 0 };
       S.vibAlta = false;
     };
-    S.exportar = () => ({ ropaEstimadaKg: S.ropaEstimadaKg, sobrecarga: u.copiar(S.sobrecarga) });
+    /*
+     * Al guardar también se anota el peso total que miden las celdas de carga y la ropa
+     * que el SO cree que hay. Así, al volver la luz se puede comparar el peso y saber
+     * si alguien puso o sacó ropa mientras el lavarropas estaba sin energía.
+     */
+    S.exportar = () => ({
+      ropaEstimadaKg: S.ropaEstimadaKg,
+      sobrecarga: u.copiar(S.sobrecarga),
+      pesoTotalKg: S.pesoCrudoKg,
+      ropaConocidaKg: cargaConocida() ? S.ropaEnVivoKg() : null
+    });
+
+    /**
+     * Repesaje al volver la luz: el agua no se mueve sin energía (válvulas y bomba
+     * apagadas), así que todo lo que cambió el peso total durante el corte es ropa.
+     *   ropa ahora = ropa al cortarse + (peso ahora - peso al cortarse)
+     * Devuelve null si antes del corte todavía no se conocía la carga (el pesaje
+     * se repite entero en ese caso).
+     */
+    S.repesarTrasCorte = function (d) {
+      if (!d || d.ropaConocidaKg == null || d.pesoTotalKg == null) return null;
+      const muestras = [];
+      for (let i = 0; i < 10; i++) muestras.push(s.hw.leerPesoKg());
+      const ahora = promedio(muestras);
+      S.muestras = muestras.slice();
+      S.pesoKg = ahora;
+      const cambio = ahora - d.pesoTotalKg;
+      const antes = d.ropaConocidaKg;
+      const kg = Math.abs(cambio) < c.cambioMinimoCorteKg ? antes : Math.max(0, antes + cambio);
+      return { antes, kg, cambio: kg - antes };
+    };
     S.importar = function (d) {
       if (!d) return;
       S.ropaEstimadaKg = d.ropaEstimadaKg || 0;

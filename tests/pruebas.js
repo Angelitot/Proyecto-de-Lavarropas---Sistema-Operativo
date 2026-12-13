@@ -302,6 +302,86 @@
   });
 
   // =====================================================================
+  grupo('Validación de la carga después de un corte y con el tambor vacío');
+
+  /** Lava 6 kg y corta la luz a mitad del lavado; durante el corte se ejecuta "mientras". */
+  function cortarLavando(dur, mientras, kgs = [3, 3]) {
+    const s = nuevo(); cargar(s, ...kgs); iniciar(s, 'normal', { temp: 0 });
+    hastaPaso(s, 'LAVADO'); s.avanzar(MIN);
+    s.energia.cortar(dur);
+    if (mientras) mientras(s);
+    s.energia.restaurarYa();
+    return s;
+  }
+
+  prueba('Corte corto: si agregan 8 kg durante el corte, al volver la luz marca E3 y no sigue', () => {
+    const s = cortarLavando(5 * MIN, x => { x.hw.abrirTapa(); agregar(x, 4); agregar(x, 4); x.hw.cerrarTapa(); });
+    afirmar(s.alarmas.activas.E3, 'debía marcar E3 al repesar');
+    cerca(s.sensores.sobrecarga.excesoKg, 4, 0.15, 'exceso informado');
+    const t0 = s.ciclo.paso.t; s.avanzar(2 * MIN);
+    afirmar(s.ciclo.estadoVisible() === 'PAUSA' && s.ciclo.paso.t === t0, 'no debía seguir lavando');
+    s.hw.abrirTapa(); s.avanzar(1000);
+    s.hw.quitarPrenda(); s.avanzar(1500);
+    afirmar(!s.alarmas.activas.E3, 'al sacar 4 kg debía apagarse E3');
+    s.hw.cerrarTapa(); s.avanzar(5000);
+    afirmar(s.ciclo.estadoVisible() === 'EN_MARCHA', 'debía continuar');
+    cerca(s.ciclo.ropaKg, 10, 0.15, 'carga final');
+  });
+
+  prueba('Corte de 25 min con ropa agregada: no reinicia el lavado con el exceso adentro', () => {
+    const s = cortarLavando(25 * MIN, x => { x.hw.abrirTapa(); agregar(x, 4); agregar(x, 4); x.hw.cerrarTapa(); });
+    afirmar(s.energia.ultimoArranque.decision === 'desagota y reinicia el programa', s.energia.ultimoArranque.decision);
+    afirmar(s.alarmas.activas.E3, 'debía marcar E3');
+    s.avanzar(5 * MIN);
+    afirmar(!s.ciclo.plan.some(p => p.tipo === 'LLENADO' && p.iniciado), 'no debía volver a cargar agua');
+    s.hw.abrirTapa(); s.avanzar(1000); s.hw.quitarPrenda(); s.avanzar(1500); s.hw.cerrarTapa();
+    afirmar(hastaPaso(s, 'LLENADO', 10 * MIN), 'al retirar el exceso debía reiniciar');
+    cerca(s.ciclo.ropaKg, 10, 0.15, 'carga con la que reinicia');
+  });
+
+  prueba('Sobrecarga (E3) seguida de un corte de 25 min: sigue detenido hasta retirar el exceso', () => {
+    const s = nuevo(); cargar(s, 5, 4); iniciar(s, 'normal', { temp: 0 });
+    hastaPaso(s, 'LAVADO'); s.avanzar(30000);
+    s.hw.abrirTapa(); s.avanzar(1000); agregar(s, 1); agregar(s, 1); s.avanzar(1500); s.hw.cerrarTapa();
+    afirmar(s.alarmas.activas.E3, 'debía estar en E3 antes del corte');
+    s.energia.cortar(25 * MIN); s.energia.restaurarYa();
+    afirmar(s.alarmas.activas.E3 && s.ciclo.estadoVisible() === 'PAUSA', 'después del corte debía seguir en E3');
+    cerca(s.sensores.sobrecarga.estimadaKg, 11, 0.15, 'carga informada');
+    s.avanzar(5 * MIN);
+    afirmar(!s.ciclo.plan.some(p => p.tipo === 'LLENADO' && p.iniciado), 'no debía reiniciar el lavado');
+  });
+
+  prueba('Si sacan ropa mojada y queda poca, no cancela: confirma con el sensor que el tambor no está vacío', () => {
+    const s = nuevo(); cargar(s, 3, 3); iniciar(s, 'normal', { temp: 0 });
+    hastaPaso(s, 'LAVADO'); s.avanzar(5 * MIN);
+    s.hw.abrirTapa(); s.avanzar(1000); s.hw.quitarPrenda(); s.avanzar(1500); s.hw.cerrarTapa(); s.avanzar(5000);
+    afirmar(s.hw.ropaKg() === 3 && !s.ciclo.cancelando && s.ciclo.estadoVisible() === 'EN_MARCHA', 'con 3 kg adentro debía seguir lavando');
+  });
+
+  prueba('Corte corto sin tocar la ropa: el repesaje no cambia nada', () => {
+    const s = cortarLavando(5 * MIN);
+    afirmar(!s.alarmas.activas.E3 && s.ciclo.estadoVisible() === 'EN_MARCHA', 'debía seguir lavando');
+    cerca(s.ciclo.ropaKg, 6, 0.01, 'la carga no debía cambiar');
+  });
+
+  prueba('Si sacan toda la ropa a mitad del lavado, cancela, desagota y vuelve a reposo', () => {
+    const s = nuevo(); cargar(s, 3, 3); iniciar(s, 'normal', { temp: 0 });
+    hastaPaso(s, 'LAVADO'); s.avanzar(MIN);
+    s.hw.abrirTapa(); s.avanzar(1000); s.hw.vaciarTambor(); s.avanzar(1500); s.hw.cerrarTapa();
+    afirmar(s.ciclo.cancelando && tipo(s) !== 'LAVADO', 'no debía seguir lavando vacío');
+    afirmar(hasta(s, () => s.ciclo.estado === 'REPOSO', 5 * MIN), 'debía volver a reposo');
+    afirmar(s.hw.aguaLibreL < 0.5 && s.ciclo.resultado === 'cancelado', 'debía desagotar y quedar cancelado');
+  });
+
+  prueba('Si vacían el tambor durante un corte, al volver la luz cancela y desagota', () => {
+    [5 * MIN, 25 * MIN].forEach(dur => {
+      const s = cortarLavando(dur, x => { x.hw.abrirTapa(); x.hw.vaciarTambor(); x.hw.cerrarTapa(); });
+      afirmar(hasta(s, () => s.ciclo.estado === 'REPOSO', 5 * MIN), `corte de ${dur / MIN} min: debía cancelar y volver a reposo`);
+      afirmar(s.ciclo.resultado === 'cancelado' && s.hw.aguaLibreL < 0.5, `corte de ${dur / MIN} min: debía desagotar`);
+    });
+  });
+
+  // =====================================================================
   grupo('7 · Inicio diferido y memoria de programas');
 
   prueba('Inicio diferido de 30 min: arranca justo a la hora programada', () => {

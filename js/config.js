@@ -41,6 +41,8 @@
 
     // ---- Seguridad ----
     corteLuzLimiteMs: 20 * 60 * 1000,   // hasta 19:59 continúa; desde 20:00 reinicia
+    cambioMinimoCorteKg: 0.2,
+    umbralTamborVacioKg: 0.15,          // peso - tara - agua libre por debajo de esto = no queda ropa           // al volver la luz, un cambio de peso menor se toma como ruido del sensor
     vibracionUmbral: 50,                // 0-100 (acelerómetro)
     maxIntentosBalanceo: 3,
     rpmReducidoDesbalance: 400,

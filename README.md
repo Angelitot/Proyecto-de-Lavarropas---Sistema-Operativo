@@ -6,7 +6,7 @@ Proyecto de la materia Sistemas Operativos. Prototipo 1.
 **Pruébalo en el navegador:** https://angelitot.github.io/Proyecto-de-Lavarropas---Sistema-Operativo/
 También funciona sin internet: descarga el repositorio y abre `index.html` con doble clic.
 
-**Pruebas automáticas:** [`pruebas.html`](pruebas.html) verifica las 41 reglas acordadas en segundos.
+**Pruebas automáticas:** [`pruebas.html`](pruebas.html) verifica las 48 reglas acordadas en segundos.
 
 ![Simulador LAVACRÁN: panel, lavarropas por dentro, mesa de pruebas y consola del sistema operativo](docs/img/simulador.jpg)
 
