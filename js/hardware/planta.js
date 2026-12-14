@@ -1,7 +1,7 @@
 /*
  * LAVACRÁN — Hardware simulado ("la planta")
  *
- * Representa el lavarropas físico: agua, ropa, temperatura, motor, válvulas,
+ * Representa el lavarropas físico: agua, ropa, temperatura, motor, válvula,
  * bomba, resistencia, generador de vapor y los sensores. El sistema operativo
  * NO toca estas variables directamente: lee sensores (leer*) y da órdenes a
  * los actuadores (set*), igual que haría con el hardware real.
@@ -178,8 +178,8 @@
     hw.setValvula = function (abrir) {
       if (!hw.energia) return;
       if (abrir) {
-        if (!s.tina.tomar('válvulas', 'entrada')) { hw.valvula = false; return; }   // espera
-      } else s.tina.libera('válvulas');
+        if (!s.tina.tomar('válvula', 'entrada')) { hw.valvula = false; return; }   // espera
+      } else s.tina.libera('válvula');
       hw.valvula = !!abrir;
     };
     hw.setBomba = function (on) {

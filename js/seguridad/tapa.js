@@ -4,7 +4,7 @@
  * Reglas acordadas:
  *  - La tapa NUNCA se traba: se puede abrir y cerrar en cualquier momento.
  *  - Si se abre con el programa en marcha, el ciclo se pausa al instante
- *    (motor frena, se cierran válvulas, se apagan bomba, resistencia y vapor).
+ *    (motor frena, se cierra la válvula, se apagan bomba, resistencia y vapor).
  *  - Al cerrarla, el ciclo continúa solo... salvo que la ropa agregada
  *    supere el límite (E3): ahí espera a que se retire el exceso.
  *  - El "cierre suave" es mecánico (amortiguador): el interruptor recién

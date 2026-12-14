@@ -10,7 +10,7 @@
  *
  * Cómo se calcula la ropa agregada con la máquina funcionando:
  *   El sensor de peso (celdas de carga) mide TODO: tina + agua + ropa.
- *   Al abrir la tapa el ciclo se pausa y se cortan válvulas y bomba, así que
+ *   Al abrir la tapa el ciclo se pausa y se cortan válvula y bomba, así que
  *   el agua deja de cambiar. Se guarda el peso en ese instante; todo lo que
  *   aumente mientras la tapa está abierta es ropa nueva.
  *     ropa total = ropa registrada + (peso ahora - peso al abrir)
@@ -83,7 +83,10 @@
       // Ropa agregada o retirada con la tapa abierta
       if (S.tapa.abierta && S.tapa.pesoAlAbrirKg != null && ciclo.activo() && cargaConocida()) {
         S.tapa.agregadoKg = S.pesoKg - S.tapa.pesoAlAbrirKg;
-        S.revisarLimite(S.ropaEstimadaKg + S.tapa.agregadoKg);
+        // Decide recién cuando la balanza se estabilizó (las 10 muestras parecidas),
+        // así no toma el peso de una prenda que todavía está cayendo.
+        const estable = S.muestras.length === 10 && Math.max(...S.muestras) - Math.min(...S.muestras) < 0.1;
+        if (estable) S.revisarLimite(S.ropaEstimadaKg + S.tapa.agregadoKg);
       }
 
       // Desbalance durante el centrifugado -> IRQ3
@@ -212,7 +215,7 @@
     });
 
     /**
-     * Repesaje al volver la luz: el agua no se mueve sin energía (válvulas y bomba
+     * Repesaje al volver la luz: el agua no se mueve sin energía (válvula y bomba
      * apagadas), así que todo lo que cambió el peso total durante el corte es ropa.
      *   ropa ahora = ropa al cortarse + (peso ahora - peso al cortarse)
      * Devuelve null si antes del corte todavía no se conocía la carga (el pesaje

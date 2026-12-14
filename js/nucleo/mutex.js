@@ -5,7 +5,7 @@
  * (se inundaría o la bomba trabajaría en seco), y el motor no puede centrifugar
  * mientras entra agua. Por eso el núcleo da la tina a UNA CLASE de usuarios a la vez:
  *
- *   clase «entrada»  válvulas de agua
+ *   clase «entrada»  válvula de agua
  *   clase «salida»   bomba de desagote y motor en centrifugado
  *
  * Los de la misma clase pueden compartirla (la bomba y el centrifugado trabajan

@@ -195,7 +195,7 @@
     const t0 = s.ciclo.paso.t;
     s.hw.abrirTapa();
     afirmar(s.ciclo.estadoVisible() === 'PAUSA', 'debía pausar');
-    afirmar(!s.hw.valvula && s.hw.motor.modo === 'apagado', 'válvulas y motor debían cortarse');
+    afirmar(!s.hw.valvula && s.hw.motor.modo === 'apagado', 'válvula y motor debían cortarse');
     s.avanzar(2 * MIN);
     afirmar(s.ciclo.paso.t === t0 && Math.abs(s.hw.rpm) < 1, 'en pausa no avanza y el impulsor queda quieto');
     s.hw.cerrarTapa();
@@ -547,17 +547,17 @@
   // =====================================================================
   grupo('Exclusión mutua de la tina (mutex del núcleo)');
 
-  prueba('Mutex: la bomba no deja abrir las válvulas hasta que la libera (ESPERA, TOMA, LIBERA)', () => {
+  prueba('Mutex: la bomba no deja abrir la válvula hasta que la libera (ESPERA, TOMA, LIBERA)', () => {
     const s = nuevo();
     s.hw.setBomba(true);
     s.hw.setValvula(true);
-    afirmar(s.hw.bomba && !s.hw.valvula, 'las válvulas no debían abrir con la bomba encendida');
-    afirmar(contarLog(s, 'ESPERA: válvulas') === 1, 'debía registrar la espera una sola vez');
+    afirmar(s.hw.bomba && !s.hw.valvula, 'la válvula no debía abrir con la bomba encendida');
+    afirmar(contarLog(s, 'ESPERA: válvula') === 1, 'debía registrar la espera una sola vez');
     s.hw.setValvula(true);
-    afirmar(contarLog(s, 'ESPERA: válvulas') === 1, 'no debe repetir el aviso en cada tick');
+    afirmar(contarLog(s, 'ESPERA: válvula') === 1, 'no debe repetir el aviso en cada tick');
     s.hw.setBomba(false);
     s.hw.setValvula(true);
-    afirmar(s.hw.valvula && s.tina.clase === 'entrada', 'al liberarse la tina, las válvulas debían abrir');
+    afirmar(s.hw.valvula && s.tina.clase === 'entrada', 'al liberarse la tina, la válvula debía abrir');
     s.hw.setMotor('girar', 800);
     afirmar(s.hw.motor.modo === 'apagado', 'el motor no debe centrifugar mientras entra agua');
     s.hw.setValvula(false);
@@ -566,7 +566,7 @@
     afirmar(contarLog(s, 'TOMA:') >= 4 && contarLog(s, 'LIBERA:') >= 2, 'toma/libera deben quedar en el registro');
   });
 
-  prueba('Mutex: en un ciclo completo (con desbalance) nunca hay válvulas con bomba o centrifugado', () => {
+  prueba('Mutex: en un ciclo completo (con desbalance) nunca hay válvula abierta con bomba o centrifugado', () => {
     ['normal', 'vapor'].forEach(id => {
       const s = nuevo(); cargar(s, 5);
       if (id === 'vapor') s.hw.provocarDesbalance(true);

@@ -1,7 +1,7 @@
 /*
  * LAVACRÁN OS — Alarmas y códigos de error
  *
- *  E1  Falta de agua      (detiene)  las válvulas abren pero el nivel no sube en 90 s
+ *  E1  Falta de agua      (detiene)  la válvula abre pero el nivel no sube en 90 s
  *  E2  Desagote tapado    (detiene)  la bomba funciona pero el nivel no baja en 90 s
  *  E3  Función 8: carga desequilibrada, excede el kilaje (detiene)  la ropa supera el límite
  *  E4  Desbalance al centrifugar, función extra (aviso)  no se pudo equilibrar: 400 rpm
@@ -75,7 +75,7 @@
         if (sup.llenadoMs === 0) sup.nivelIniLlenado = nivel;
         sup.llenadoMs += dt;
         if (sup.llenadoMs >= c.timeoutLlenadoMs) {
-          if (nivel - sup.nivelIniLlenado < 1) A.activar('E1', { texto: 'las válvulas están abiertas y el nivel no sube' });
+          if (nivel - sup.nivelIniLlenado < 1) A.activar('E1', { texto: 'la válvula está abierta y el nivel no sube' });
           sup.llenadoMs = 0;
         }
       } else sup.llenadoMs = 0;

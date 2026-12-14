@@ -2,7 +2,7 @@
  * LAVACRÁN — Dibujo y animación del lavarropas (SVG)
  *
  * Todo lo que se mueve sale del estado del hardware simulado (s.hw):
- * nivel y temperatura del agua, velocidad del motor, válvulas, bomba,
+ * nivel y temperatura del agua, velocidad del motor, válvula, bomba,
  * resistencia, vapor, vibración y la ropa que hay en el tambor.
  * La animación usa tiempo real (no el simulado) para que se vea fluida
  * aunque la simulación vaya a x60.
