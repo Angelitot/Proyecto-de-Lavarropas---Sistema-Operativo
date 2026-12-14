@@ -42,57 +42,25 @@ La simulación corre a x60 (1 minuto de lavado = 1 segundo). «Adelantar fase» 
 
 Las reglas completas y los valores técnicos están en [`docs/especificacion.md`](docs/especificacion.md).
 Cómo funciona por dentro (planificador, interrupciones, máquina de estados) está en [`docs/arquitectura.md`](docs/arquitectura.md).
-Dónde está cada función del profesor (pantalla, código y prueba) está en [`docs/trazabilidad.md`](docs/trazabilidad.md), y el guion de la exposición de 30 minutos en [`docs/presentacion.md`](docs/presentacion.md).
-Para usarlo: [`docs/manual.md`](docs/manual.md). Imágenes de los diagramas para las diapositivas: [`docs/diagramas.md`](docs/diagramas.md).
+Dónde está cada función del profesor (pantalla, código y prueba) está en [`docs/trazabilidad.md`](docs/trazabilidad.md).
+Para usarlo: [`docs/manual.md`](docs/manual.md) y qué hace cada botón en [`docs/botones-y-funciones.md`](docs/botones-y-funciones.md). Imágenes de los diagramas: [`docs/diagramas.md`](docs/diagramas.md).
 
-## Reparto del trabajo
+## Reparto para el examen
 
-El primer prototipo ya funciona completo. Desde ahora **cada pareja es dueña de un módulo**: lo prueba, lo mejora, lo documenta y lo presenta en diciembre. **Angel Vázquez es el integrador**: revisa y acepta los Pull Requests para que `main` siempre funcione.
+Cada integrante explica una parte del trabajo práctico y las funciones del sistema que la usan. El detalle de cada parte (cómo funciona, el código y las preguntas probables) está en [`docs/partes-por-integrante.md`](docs/partes-por-integrante.md).
 
-### Pareja 1 · Angel Vázquez y Aldo Riveros · Panel de control
-Rama `pareja-1-panel` · Archivos `js/panel/` · Funciones 1 y 7, memoria de programas, temperatura y centrifugado ajustable.
-- [ ] Probar todas las teclas en cada estado (reposo, en marcha, pausa, diferido, fin) y anotar los resultados.
-- [ ] Mostrar en la pantalla a qué hora termina el lavado cuando hay inicio diferido.
-- [ ] Escribir la parte del manual de usuario sobre el panel.
-- [ ] Opcional: bloqueo para niños (mantener Temp. + Nivel 3 s).
-
-### Pareja 2 · Abdias Ruiz y Sergio Chamorro · Sensores y hardware simulado
-Rama `pareja-2-sensores` · Archivos `js/sensores/`, `js/hardware/` · Funciones 2, 3 y 8, agregar ropa en marcha y detección de desbalance.
-- [ ] Explicar con un dibujo el cálculo de agua + ropa (método de la tapa y repesaje al volver la luz).
-- [ ] Probar los casos límite: 9,95 kg, 10,00 kg y 10,06 kg, y los límites por programa.
-- [ ] Mejorar el filtro del sensor de peso (por ejemplo, mediana de 5 lecturas) y comparar.
-- [ ] Justificar para la presentación la fórmula del nivel automático.
-
-### Pareja 3 · Angel Patiño y Richard Peralta · Núcleo del sistema operativo
-Rama `pareja-3-nucleo` · Archivos `js/nucleo/` · Funciones 4, 5 y 6, planificador, interrupciones y máquina de estados.
-- [ ] Preparar la explicación del planificador, las interrupciones y la máquina de estados (lo central de la materia).
-- [ ] Revisar la duración de cada programa contra la tabla de la especificación.
-- [ ] Agregar la opción «Enjuague extra».
-- [ ] Mostrar en la consola cuánto tiempo de CPU usa cada tarea.
-
-### Pareja 4 · Thiago Lovera y Miqueas Oliva · Seguridad y eventos
-Rama `pareja-4-seguridad` · Archivos `js/seguridad/` · Función 9, corte de luz y códigos de error.
-- [ ] Armar la matriz de pruebas: abrir la tapa en cada fase; cortes de 19:59 y 20:00 en cada fase; corte con la tapa abierta y durante el inicio diferido.
-- [ ] Avisar si la tapa queda abierta más de 5 minutos con el programa en pausa.
-- [ ] Hacer la tabla de códigos de error para el manual.
-
-### Pareja 5 · Pedro González y Alma Cáceres · Animación y demo
-Rama `pareja-5-animacion` · Archivos `js/animacion/`, `css/`, `index.html`.
-- [ ] Revisar que se vea bien en celular y en el proyector del aula.
-- [ ] Escribir el guion de la demo y grabar el video o la presentación para diciembre.
-- [ ] Agregar demos automáticas (por ejemplo, un botón «Corte de 19:59» que arme la situación solo).
-- [ ] Mejorar la animación del agua al centrifugar.
-
-**Todos:** antes de cada Pull Request, abrir `pruebas.html` y confirmar que todas las pruebas pasan. Cada pareja escribe su parte del manual y prepara 3 o 4 minutos de presentación.
-
-### Cronograma hasta el examen final
-
-| Fechas | Qué se hace |
-|---|---|
-| 2 al 8 de noviembre | Cada pareja estudia su módulo, usa la demo, corre las pruebas y anota dudas |
-| 9 al 22 de noviembre | Mejoras y pruebas de cada módulo, una rama por pareja y Pull Request a `main` |
-| 23 al 29 de noviembre | Manual de usuario, diagramas y código congelado |
-| Diciembre | Ensayo general, video y presentación |
+| Integrante | Parte del TP | Funciones del sistema que explica |
+|---|---|---|
+| Angel Vázquez | Almacenamiento permanente: Memorias M1–M3 | Función 1 · Panel de control y memoria de programas |
+| Aldo Riveros | Thread: T4 Inicio diferido | Función 7 · Inicio diferido |
+| Abdias Ruiz | Proceso: Pesaje de la ropa | Función 2 · Sensor automático de carga |
+| Sergio Chamorro | Almacenamiento temporal: Muestras del sensor de peso | Función 8 · Carga excesiva (E3) y agregar ropa en marcha |
+| Angel Patiño | Thread: T3 Control del ciclo | Núcleo: ticks, interrupciones, tareas y máquina de estados |
+| Richard Peralta | Proceso: Lavado y enjuague | Funciones 4 (vapor), 5 (rápido) y 6 (autolimpieza) |
+| Thiago Lovera | Almacenamiento permanente: Punto de control (EEPROM) | Corte de luz y función 9 · Tapa |
+| Miqueas Oliva | Proceso: Centrifugado | Desbalance (E4), fallas E1 y E2, mutex de la tina |
+| Pedro González | Proceso: Llenado de agua | Función 3 · Ajuste automático del nivel |
+| Alma Cáceres | Almacenamiento temporal: RAM del ciclo de lavado | Validaciones de la carga después de un corte y tambor vacío |
 
 ## Cómo trabajar con GitHub
 
@@ -123,7 +91,7 @@ js/seguridad/         tapa, corte de luz, alarmas
 js/panel/             teclas, memoria de programas, inicio diferido, dibujo del panel
 js/animacion/         dibujo del lavarropas y mesa de pruebas
 tests/                pruebas (también corren con: node tests/correr-en-node.js)
-docs/                 especificación, arquitectura, trazabilidad, guion, manual, diagramas y guía de Git
+docs/                 especificación, arquitectura, trazabilidad, manual, botones y funciones, partes por integrante, diagramas y guía de Git
 assets/               logo de Alacrán Group
 ```
 

@@ -226,7 +226,7 @@ S.ropaEstimadaKg = Math.max(0, S.ropaEstimadaKg + agregado);
 if (S.revisarLimite(S.ropaEstimadaKg)) s.ciclo.cambiarCarga(S.ropaEstimadaKg);
 ```
 
-**Cómo mostrarlo:** lavar 9,5 kg, abrir la tapa y agregar un Jean y un Buzo: aparece E3 con el exceso y la tarjeta Balanza (tambor + agua + ropa). Sacar la última prenda: E3 se apaga; al cerrar, sigue lavando.
+**Cómo mostrarlo:** lavar 9,5 kg, abrir la tapa y agregar un Jean y un Buzo: aparece E3 «retire 1,0 kg» y la tarjeta Balanza (tambor + agua + ropa). Tocar dos veces «Sacar la última prenda» (con una sola quedan 10,3 kg y sigue en E3): E3 se apaga; al cerrar, sigue lavando.
 
 | Pregunta probable | Respuesta corta |
 |---|---|
@@ -521,7 +521,7 @@ if (p.reponiendo) {
 }
 ```
 
-**Cómo mostrarlo:** lavar 6 kg con Nivel en AUTO: el registro dice «Función 3 · Nivel automático: 50 L para 6,0 kg» y la pestaña Ciclo muestra el nivel objetivo. Abrir la tapa, agregar 2 kg y cerrar: pasa a 60 L.
+**Cómo mostrarlo:** lavar 6 kg con Nivel en AUTO: el registro dice «Función 3 · Nivel automático: 50 L para 6,0 kg» y la pestaña Ciclo muestra el nivel objetivo. Abrir la tapa, agregar un Jean y una Campera (2 kg) y cerrar: el registro dice «Nivel automático recalculado: 60 L para 8,0 kg».
 
 | Pregunta probable | Respuesta corta |
 |---|---|
