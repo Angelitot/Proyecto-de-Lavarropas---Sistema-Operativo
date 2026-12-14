@@ -27,7 +27,7 @@ Para la entrega y las preguntas del examen. Cada integrante tiene su parte del t
 
 ## 1. Angel Vázquez · Memorias M1–M3 y panel de control
 
-**Parte del TP (almacenamiento permanente):** las memorias M1, M2 y M3 guardan programa, temperatura, nivel y centrifugado favoritos, además del último programa usado y la cuenta de lavados. No se borran al apagar ni con un corte de luz.
+**Parte del TP (almacenamiento permanente):** las memorias M1, M2 y M3 guardan en la EEPROM los ajustes favoritos (programa, temperatura, nivel y centrifugado) y el último programa usado. No se borran con un corte de luz.
 
 **Cómo funciona:**
 
@@ -79,7 +79,7 @@ C.sel = C.normalizar(f);
 
 ## 2. Aldo Riveros · T4 Inicio diferido
 
-**Parte del TP (thread):** la tarea T4 corre cada 1 s, revisa la cuenta regresiva de «Inicia en X horas» y arranca el lavado cuando llega la hora (función 7).
+**Parte del TP (thread):** la tarea T4 corre cada 1 s, revisa la cuenta regresiva de «Inicia en X horas» (de 30 min a 24 h) y arranca el lavado cuando llega la hora (función 7).
 
 **Cómo funciona:**
 
@@ -132,7 +132,7 @@ D.restaurar = function (dato, durCorteMs) {
 
 ## 3. Abdias Ruiz · Pesaje de la ropa
 
-**Parte del TP (proceso):** el primer paso de todo lavado pesa la carga durante 20 s con el tambor quieto (función 2: sensor automático de carga).
+**Parte del TP (proceso):** es el primer paso de todo lavado: con el tambor quieto, las celdas de carga pesan la ropa durante 20 s (función 2). Con ese peso se calculan el agua y el tiempo de lavado.
 
 **Cómo funciona:**
 
@@ -180,7 +180,7 @@ S.pesoNetoKg = () => S.pesoKg - c.taraKg;
 
 ## 4. Sergio Chamorro · Muestras del sensor de peso y carga excesiva
 
-**Parte del TP (almacenamiento temporal):** la tarea T1 guarda las últimas 10 lecturas de la balanza y las promedia para filtrar el ruido. Se descartan al apagar.
+**Parte del TP (almacenamiento temporal):** la tarea T1 guarda las últimas 10 lecturas de la balanza (1 s) y las promedia para filtrar el ruido. Se descartan al apagar.
 
 **Función que explica (8 · carga excesiva y agregar ropa en marcha):** máximo 10 kg (Sintéticos 5, Delicado y Rápido 3). Si se pasa, pausa y marca E3 con los kg que sobran.
 
@@ -237,7 +237,7 @@ if (S.revisarLimite(S.ropaEstimadaKg)) s.ciclo.cambiarCarga(S.ropaEstimadaKg);
 
 ## 5. Angel Patiño · T3 Control del ciclo y núcleo
 
-**Parte del TP (thread):** la tarea T3 corre cada 200 ms, ejecuta el paso actual del plan (llenar, lavar, desagotar, centrifugar) y avanza al siguiente cuando termina.
+**Parte del TP (thread):** la tarea T3 corre cada 200 ms, ejecuta el paso actual del plan (llenar, lavar, desagotar, centrifugar) y avanza al siguiente cuando termina. En pausa deja todo apagado.
 
 **Cómo funciona:**
 
@@ -299,7 +299,7 @@ e.isr(p.datos);
 
 ## 6. Richard Peralta · Lavado y enjuague
 
-**Parte del TP (proceso):** el motor agita la ropa el tiempo programado, la resistencia mantiene la temperatura y se repone el agua que absorbe la ropa.
+**Parte del TP (proceso):** el motor agita la ropa el tiempo programado, la resistencia mantiene la temperatura y se repone el agua que absorbe la ropa; el enjuague usa agua fría.
 
 **Funciones que explica:** 4 · vapor, 5 · lavado rápido y 6 · autolimpieza (son programas que arman planes distintos).
 
@@ -356,7 +356,7 @@ if (p.t >= p.min * MIN) { hw.setVapor(false); return true; }
 
 ## 7. Thiago Lovera · Punto de control (EEPROM), corte de luz y tapa
 
-**Parte del TP (almacenamiento permanente):** guarda en `localStorage` el estado del ciclo y el peso cada 5 s, en cada cambio de paso y al cortarse la luz. Al volver la luz retoma o reinicia.
+**Parte del TP (almacenamiento permanente):** guarda el estado del ciclo y el peso cada 5 s, en cada cambio de paso y al cortarse la luz (NMI). Al volver la luz retoma (corte de hasta 19:59) o reinicia (desde 20:00). En el simulador, la EEPROM es el `localStorage` del navegador.
 
 **Funciones que explica:** corte de luz y 9 · tapa de cierre suave.
 
@@ -484,7 +484,7 @@ M.titulares.add(titular);
 
 ## 9. Pedro González · Llenado de agua y nivel automático
 
-**Parte del TP (proceso):** abre la válvula hasta el nivel elegido; en automático usa 20 L + 5 L por kg (de 25 a 70 L). Si en 90 s no sube el nivel, marca E1.
+**Parte del TP (proceso):** abre la válvula hasta el nivel elegido; en automático usa 20 L + 5 L por kg (de 25 a 70 L, función 3). Si en 90 s no sube el nivel, marca E1 (falta de agua).
 
 **Función que explica (3 · ajuste automático del nivel):** con Nivel en AUTO el agua depende de los kg; mientras lava, si la ropa absorbe agua y el nivel baja 3 L, repone.
 
@@ -532,7 +532,7 @@ if (p.reponiendo) {
 
 ## 10. Alma Cáceres · RAM del ciclo y validaciones de la carga
 
-**Parte del TP (almacenamiento temporal):** la RAM mantiene el plan de pasos, el paso actual, la carga medida y las pausas mientras lava; se borra cuando se corta la luz.
+**Parte del TP (almacenamiento temporal):** la RAM mantiene el plan de pasos, el paso actual, la carga medida y las pausas mientras lava. Se borra cuando se corta la luz y se recupera desde el punto de control.
 
 **Validaciones que explica:** la carga se vuelve a pesar al volver la luz, y el programa se cancela si se saca toda la ropa.
 
